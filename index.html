@@ -17,6 +17,9 @@ canvas{position:absolute;display:block}
 #glow{inset:-8%;width:116%;height:116%;filter:blur(46px) brightness(.62) saturate(1.25)}
 #cap,.pan{width:var(--w);margin-inline:auto}
 #key{display:none}
+#hold{position:absolute;inset:0;z-index:1;width:100%;border:0;border-radius:0;background:#03080a9c;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;font-weight:700;font-size:24px}
+#stage:has(#ask:not([hidden])) #hold{background:#03080af7}
+#hold svg{width:92px;height:92px;padding:26px;border-radius:50%;background:var(--red);fill:#fff}#hold small{font-weight:400;font-size:16px;color:#d5ddd8}
 button,select,input{font:inherit;color:inherit;min-height:48px;border-radius:10px;cursor:pointer}
 :focus-visible{outline:3px solid var(--lamp);outline-offset:3px}
 [hidden]{display:none!important}
@@ -65,6 +68,7 @@ select,input{width:100%;padding:0 14px;background:#12211f;border:1px solid #4760
 <canvas id="c" role="img" aria-label="Animasiyalı hekayə"></canvas>
 <div id="cap" aria-live="polite"></div>
 <div id="key"><kbd>Boşluq</kbd>pauza<br><kbd>M</kbd>səs<br><kbd>F</kbd>tam ekran<br><kbd>Esc</kbd>menyu<br><kbd>A</kbd><kbd>B</kbd>seçim</div>
+<button id="hold" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l14 8-14 8z"/></svg>Pauza<small>Davam etmək üçün toxun</small></button>
 <button id="menu" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Menyu</button>
 <div id="bar" hidden>
 <button id="mute" aria-label="Səsi söndür və ya yandır"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path id="wav" d="M17 9q2 3 0 6M20 6q4 6 0 12"/></svg></button>
@@ -94,7 +98,7 @@ const API='https://cgwmfwkfasmwyqivnsqr.supabase.co/rest/v1/rpc/',KEY='sb_publis
 const store={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v)}catch{}}};
 const rpc=async(fn,body)=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),12000);try{const r=await fetch(API+fn,{method:'POST',signal:c.signal,headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(body)});if(!r.ok)throw Error(r.status);return await r.json()}finally{clearTimeout(t)}};
 /* new episodes reach every installed app by themselves: when the game opens or comes back to the screen it compares versions */
-const VER='20261224211630';
+const VER='20261224211913';
 async function fresh(){if(mode!=='start'&&mode!=='end')return;try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();
  if(!/^[0-9a-z]{4,20}$/.test(v)||v===VER||sessionStorage.getItem('mh-try')===v||(mode!=='start'&&mode!=='end')||$('pin').value||$('newname').value)return;sessionStorage.setItem('mh-try',v);location.replace('./?v='+v)}catch{}}
 const NEW='+';let code='',team=[],token='';
@@ -439,7 +443,7 @@ const enterGame=()=>{if(!history.state?.g)history.pushState({g:1},'')};
 async function goOn(){const s=spot(),b=$('cont');if(!s)return;audio();b.disabled=true;b.textContent='Səslər yüklənir…';await Promise.race([voices(),new Promise(r=>setTimeout(r,9000))]);b.disabled=false;b.textContent='Davam et';
  me=s.who;token=tokens()[me]||'';pick=s.pick;seq=SEQ[s.q];hush();enterGame();shot(s.i);t=s.t;const q=seq[i];while(si<q.snd.length&&q.snd[si][0]<=t)si++;while(q.vo&&ci<q.vo.length&&q.vo[ci][0]<=t)ci++;
  if(s.mode==='ask'){tl=s.tl;hb=0;show('ask');$('a').focus({preventScroll:true})}else show('play');if(s.v)say(s.v[0],s.v[1]);setP(false)}
-function setP(p){paused=p;$('pi').setAttribute('d',p?'M8 5l11 7-11 7z':'M8 5v14M16 5v14');if(A)p?A.suspend():A.resume()}
+function setP(p){paused=p;$('hold').hidden=!p||(mode!=='play'&&mode!=='ask');if(p)$('stage').classList.remove('idle');$('pi').setAttribute('d',p?'M8 5l11 7-11 7z':'M8 5v14M16 5v14');if(A)p?A.suspend():A.resume()}
 function choose(k){if(mode!=='ask')return;pick=k;saved=token?rpc('save_vote',{p_code:code,p_token:token,p_episode:EP,p_choice:k}).then(ok=>{if(!ok){const t=tokens();delete t[me];store.set('mh-tokens',JSON.stringify(t))}}).catch(()=>{}):null;play(k==='a'?A_:B_)}
 function done(){if(seq===INTRO){show('ask');tl=12;hb=0;say('n7');$('a').focus({preventScroll:true})}else{forget();hush();show('end');amb(.12,900);results();$('ch').textContent=pick==='a'?'A: Nərmin telefonu götürdü.':'B: Nərmin çölə qaçdı.'}}
 function step(dt){clock+=dt;kick=Math.max(0,kick-dt*2.2);captions(dt);
@@ -465,19 +469,20 @@ $('pickme').onsubmit=async e=>{e.preventDefault();const b=$('go');let n=$('who')
 $('a').onclick=()=>choose('a');$('b').onclick=()=>choose('b');
 $('other').onclick=()=>{pick=pick==='a'?'b':'a';play(pick==='a'?A_:B_)};$('again').onclick=()=>{hush();amb(.2,3000);who();show('start')};
 $('menu').onclick=()=>toMenu();$('cont').onclick=goOn;
-addEventListener('popstate',()=>{if(mode==='end'){hush();amb(.2,3000);who();show('start')}else toMenu(true)});addEventListener('pagehide',keep);
-$('pause').onclick=()=>setP(!paused);$('mute').onclick=()=>{muted=!muted;$('wav').style.display=muted?'none':'';if(A)out.gain.value=muted?0:.6};
+addEventListener('popstate',()=>{if(mode==='end'){hush();amb(.2,3000);who();show('start')}else toMenu(true)});addEventListener('pagehide',()=>{keep();if(mode==='play'||mode==='ask')setP(true);else A?.suspend()});addEventListener('pageshow',e=>{if(e.persisted&&(mode==='start'||mode==='end'))A?.resume()});
+$('pause').onclick=()=>setP(!paused);$('hold').onclick=()=>setP(false);$('mute').onclick=()=>{muted=!muted;$('wav').style.display=muted?'none':'';if(A)out.gain.value=muted?0:.6};
 {const root=document.documentElement,full=()=>{document.fullscreenElement?document.exitFullscreen():root.requestFullscreen?.().catch(()=>{})};
  if(document.fullscreenEnabled&&matchMedia('(hover:hover) and (pointer:fine)').matches)$('full').hidden=false;$('full').onclick=full;
  const wake=()=>{mv=performance.now();$('stage').classList.remove('idle')};addEventListener('pointermove',wake);addEventListener('pointerdown',wake);
  addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||e.repeat||/INPUT|SELECT/.test(e.target.tagName))return;const k=e.code;
-  if(k==='Escape')toMenu();else if(k==='KeyF'&&!$('full').hidden)full();else if(k==='KeyM')$('mute').click();else if(mode==='play'&&k==='Space'){e.preventDefault();setP(!paused)}
-  else if(mode==='ask'&&(k==='KeyA'||k==='ArrowLeft'))choose('a');else if(mode==='ask'&&(k==='KeyB'||k==='ArrowRight'))choose('b');wake()})}
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)fresh();else if(mode!=='start'&&mode!=='end'){keep();setP(true)}});
+  if(k==='Escape')toMenu();else if(k==='KeyF'&&!$('full').hidden)full();else if(k==='KeyM')$('mute').click();else if((mode==='play'||mode==='ask'&&paused)&&k==='Space'){e.preventDefault();setP(!paused)}
+  else if(mode==='ask'&&!paused&&(k==='KeyA'||k==='ArrowLeft'))choose('a');else if(mode==='ask'&&!paused&&(k==='KeyB'||k==='ArrowRight'))choose('b');wake()})}
+document.addEventListener('visibilitychange',()=>{const inGame=mode==='play'||mode==='ask';
+ if(document.hidden){if(inGame){keep();setP(true)}else A?.suspend()}else{if(!inGame)A?.resume();fresh()}});
 /* install hint: hidden inside the installed app */
 {const ua=navigator.userAgent,app=/MerkezHorrorApp/.test(ua)||navigator.standalone||matchMedia('(display-mode:standalone)').matches,ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1);
  if(!app&&(ios||/Android/.test(ua))){const p=$('inst');p.hidden=false;if(ios)p.textContent='iPhone-a quraşdır: Safari-də «Paylaş» düyməsinə bas, sonra «Ana ekrana əlavə et» seç.';else{const a=document.createElement('a');a.href='merkez-horror.apk';a.textContent='Android tətbiqini yüklə';p.append(a)}}}
 addEventListener('beforeinstallprompt',e=>{if(/Android/.test(navigator.userAgent))return;e.preventDefault();const p=$('inst'),b=document.createElement('button');b.type='button';b.className='alt';b.style.width='100%';b.textContent='Kompüterə quraşdır';b.onclick=()=>{e.prompt();p.hidden=true};p.replaceChildren(b);p.hidden=false});
-window.otaq={who(n){me=n},at(q,n,x){seq={i:INTRO,a:A_,b:B_}[q];show('play');hush();shot(n);kick=0;step(x);kick=0;paused=true;captions(0);draw()},len:()=>[INTRO,A_,B_].map(q=>q.map(s=>+s.d.toFixed(1))),VO,vb:()=>VB&&VB.duration};
+window.otaq={snd:()=>A&&A.state,who(n){me=n},at(q,n,x){seq={i:INTRO,a:A_,b:B_}[q];show('play');hush();shot(n);kick=0;step(x);kick=0;paused=true;captions(0);draw()},len:()=>[INTRO,A_,B_].map(q=>q.map(s=>+s.d.toFixed(1))),VO,vb:()=>VB&&VB.duration};
 requestAnimationFrame(loop);fresh();
 }</script></body></html>
