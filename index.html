@@ -98,7 +98,7 @@ const API='https://cgwmfwkfasmwyqivnsqr.supabase.co/rest/v1/rpc/',KEY='sb_publis
 const store={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v)}catch{}}};
 const rpc=async(fn,body)=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),12000);try{const r=await fetch(API+fn,{method:'POST',signal:c.signal,headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(body)});if(!r.ok)throw Error(r.status);return await r.json()}finally{clearTimeout(t)}};
 /* new episodes reach every installed app by themselves: when the game opens or comes back to the screen it compares versions */
-const VER='20261224212137';
+const VER='20261224212343';
 async function fresh(){if(mode!=='start'&&mode!=='end')return;try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();
  if(!/^[0-9a-z]{4,20}$/.test(v)||v===VER||sessionStorage.getItem('mh-try')===v||(mode!=='start'&&mode!=='end')||$('pin').value||$('newname').value)return;sessionStorage.setItem('mh-try',v);location.replace('./?v='+v)}catch{}}
 const NEW='+';let code='',team=[],token='';
@@ -117,7 +117,7 @@ async function enter(c,quiet){const b=$('enter');b.disabled=true;b.textContent='
  try{const names=await rpc('team_list',{p_code:c});if(!names)throw 0;code=c;store.set('mh-code',c);team=names;const p=new Option('Adını seç','');p.disabled=true;$('who').replaceChildren(p,...names.map(n=>new Option(n.name)),new Option('+ Yeni ad əlavə et',NEW),new Option('Qonaq (səs sayılmır)','Qonaq'));const w=store.get('mh-who');$('who').value=w==='Qonaq'||names.some(n=>n.name===w)?w:'';$('gate').hidden=true;$('pickme').hidden=false;who()}
  catch(e){if(e===0){store.set('mh-code','');if(!quiet)$('err').textContent='Kod səhvdir.'}else $('err').textContent='İnternet bağlantısı yoxdur. Yenidən cəhd et.'}
  b.disabled=false;b.textContent='Daxil ol'}
-$('gate').onsubmit=e=>{e.preventDefault();enter($('code').value.trim().toLowerCase())};
+$('gate').onsubmit=e=>{e.preventDefault();enter($('code').value.trim().toLowerCase().replace(/ə/g,'e'))};
 {const c=store.get('mh-code');if(c){$('code').value=c;enter(c,true)}}
 let saved=null;
 async function results(){const box=$('res');box.hidden=true;try{await saved;const d=await rpc('episode_results',{p_code:code,p_episode:EP});if(!d)return;for(const k of['a','b'])$('r'+k).lastElementChild.textContent=d[k].join(', ')||'Hələ heç kim';box.hidden=false}catch{}}
