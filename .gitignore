@@ -1,3 +1,10 @@
 *.jks
+*.p12
+*.keystore
 pass.txt
 *.idsig
+*.env
+*.csv
+__pycache__/
+voice/
+.private-words
