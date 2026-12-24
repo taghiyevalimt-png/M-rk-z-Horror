@@ -51,6 +51,7 @@ select,input{width:100%;padding:0 14px;background:#12211f;border:1px solid #4760
 <form id="gate" style="display:grid;gap:12px"><label>Komandanın kodu<input id="code" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="go" maxlength="60" required></label>
 <p id="err" role="alert"></p><button class="go" id="enter">Daxil ol</button></form>
 <form id="pickme" style="display:grid;gap:12px" hidden><label>Sən kimsən?<select id="who"></select></label>
+<label id="newbox" hidden>Adını yaz<input id="newname" maxlength="16" autocomplete="off" spellcheck="false"></label>
 <label id="pinbox" hidden><span id="pint"></span><input id="pin" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off"></label>
 <p id="err2" role="status"></p><button class="go" id="go">Başla</button></form>
 <p id="inst" hidden></p>
@@ -67,18 +68,19 @@ const $=i=>document.getElementById(i),C=$('c'),g=C.getContext('2d'),W=720,H=1280
 const API='https://cgwmfwkfasmwyqivnsqr.supabase.co/rest/v1/rpc/',KEY='sb_publishable_8o5mZ5Ykxin7eZsbDwhRUw_H0Yc94sx',EP=1;
 const store={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v)}catch{}}};
 const rpc=async(fn,body)=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),12000);try{const r=await fetch(API+fn,{method:'POST',signal:c.signal,headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(body)});if(!r.ok)throw Error(r.status);return await r.json()}finally{clearTimeout(t)}};
-let code='',team=[],token='';
+const NEW='+';let code='',team=[],token='';
 /* each name belongs to whoever set its PIN; this phone keeps a token and is not asked again */
 const tokens=()=>{try{return JSON.parse(store.get('mh-tokens'))||{}}catch{return{}}};
-function who(){const n=$('who').value,p=team.find(x=>x.name===n),need=!!p&&!tokens()[n];$('pinbox').hidden=!need;$('pin').required=need;$('pin').value='';$('err2').textContent='';
- if(need)$('pint').textContent=p.taken?'PIN kodunu yaz':'Özün üçün 4 rəqəmli PIN yarat və yadda saxla'}
-const WHY={pin:'PIN səhvdir.',locked:'Çox səhv cəhd oldu. 10 dəqiqə sonra yenidən yoxla.',format:'PIN 4 rəqəm olmalıdır.',code:'Komandanın kodu dəyişib. Səhifəni yenilə.',player:'Bu ad siyahıda yoxdur.'};
-async function claim(n){if(n==='Qonaq'){token='';return true}const t=tokens();if(t[n]){token=t[n];return true}
- let d;try{d=await rpc('claim_player',{p_code:code,p_player:n,p_pin:$('pin').value})}catch{$('err2').textContent='İnternet bağlantısı yoxdur. Yenidən cəhd et.';return false}
+function who(){const n=$('who').value,fresh=n===NEW,p=team.find(x=>x.name===n),need=fresh||!!p&&!tokens()[n];$('newbox').hidden=!fresh;$('newname').required=fresh;$('pinbox').hidden=!need;$('pin').required=need;$('pin').value='';$('err2').textContent='';
+ if(need)$('pint').textContent=p&&p.taken?'PIN kodunu yaz':'Özün üçün 4 rəqəmli PIN yarat və yadda saxla'}
+const WHY={pin:'PIN səhvdir.',locked:'Çox səhv cəhd oldu. 10 dəqiqə sonra yenidən yoxla.',format:'PIN 4 rəqəm olmalıdır.',code:'Komandanın kodu dəyişib. Səhifəni yenilə.',player:'Bu ad siyahıda yoxdur.',name:'Ad 2–16 işarə olmalı və hərflə başlamalıdır.',exists:'Bu ad artıq var. Onu siyahıdan seç və ya başqa ad yaz.',full:'Siyahı doludur.'};
+async function claim(n){if(n==='Qonaq'){token='';return n}const t=tokens(),fresh=n===NEW;if(t[n]){token=t[n];return n}
+ let d;try{d=fresh?await rpc('register_player',{p_code:code,p_name:$('newname').value,p_pin:$('pin').value}):await rpc('claim_player',{p_code:code,p_player:n,p_pin:$('pin').value})}catch{$('err2').textContent='İnternet bağlantısı yoxdur. Yenidən cəhd et.';return false}
  if(!d.token){$('err2').textContent=WHY[d.error]||'Alınmadı. Yenidən cəhd et.';if(d.error==='pin'){const p=team.find(x=>x.name===n);p.taken=true;$('pint').textContent='PIN kodunu yaz';$('pin').value=''}return false}
- t[n]=token=d.token;store.set('mh-tokens',JSON.stringify(t));return true}
+ if(fresh){n=d.name;team.push({name:n,taken:true});$('who').insertBefore(new Option(n),[...$('who').options].find(o=>o.value===NEW));$('newname').value='';$('who').value=n}
+ t[n]=token=d.token;store.set('mh-tokens',JSON.stringify(t));return n}
 async function enter(c,quiet){const b=$('enter');b.disabled=true;b.textContent='Yoxlanılır…';$('err').textContent='';
- try{const names=await rpc('team_list',{p_code:c});if(!names)throw 0;code=c;store.set('mh-code',c);team=names;const p=new Option('Adını seç','');p.disabled=true;$('who').replaceChildren(p,...names.map(n=>new Option(n.name)),new Option('Qonaq (səs sayılmır)','Qonaq'));const w=store.get('mh-who');$('who').value=w==='Qonaq'||names.some(n=>n.name===w)?w:'';$('gate').hidden=true;$('pickme').hidden=false;who()}
+ try{const names=await rpc('team_list',{p_code:c});if(!names)throw 0;code=c;store.set('mh-code',c);team=names;const p=new Option('Adını seç','');p.disabled=true;$('who').replaceChildren(p,...names.map(n=>new Option(n.name)),new Option('+ Yeni ad əlavə et',NEW),new Option('Qonaq (səs sayılmır)','Qonaq'));const w=store.get('mh-who');$('who').value=w==='Qonaq'||names.some(n=>n.name===w)?w:'';$('gate').hidden=true;$('pickme').hidden=false;who()}
  catch(e){if(e===0){store.set('mh-code','');if(!quiet)$('err').textContent='Kod səhvdir.'}else $('err').textContent='İnternet bağlantısı yoxdur. Yenidən cəhd et.'}
  b.disabled=false;b.textContent='Daxil ol'}
 $('gate').onsubmit=e=>{e.preventDefault();enter($('code').value.trim().toLowerCase())};
@@ -184,8 +186,8 @@ function journal(t,o){R(0,0,W,H,LG(0,0,0,H,'#071314','#0d2224','#050c0d'));glow(
  const rows=[['17:00','1','Əli'],['18:30','2','İlkin'],['20:00','3','Rizvan'],...(o.pre||[])];
  rows.forEach((r,i)=>{const y=412+i*92;if(o.hi&&t>=o.hi[i]&&t<(o.hi[i+1]??99))R(84,y+2,552,84,'#ffdf9a');R(96,y+88,528,2,'#c5cec6');const bad=r[1]==='4';if(bad)R(84,y+2,552,84,'#f0cfc6');['108','262','430'].forEach((x,k)=>T(k===1?'Otaq '+r[1]:r[k],+x,y+56,31,bad?'#a51d13':'#1b2b2a'))});
  if(!o.nw)return;const y=412+rows.length*92,s=`${o.nw[0]}|Otaq 4|${o.nw[1]}`,n=Math.floor(cl((t-o.at)/1.7)*s.length),parts=s.slice(0,n).split('|');
- if(t>o.at-.4)R(84,y+2,552,84,`rgba(214,56,44,${.2+.1*Math.sin(t*9)})`);[108,262,430].forEach((x,k)=>{if(parts[k])T(parts[k],x,y+56,33,'#a51d13','left','700 SZpx "Golos Text",sans-serif')});
- if(t%.8<.45){const k=parts.length-1;g.font='700 33px "Golos Text",sans-serif';R([108,262,430][k]+g.measureText(parts[k]).width+5,y+26,4,38,'#a51d13')}});
+ if(t>o.at-.4)R(84,y+2,552,84,`rgba(214,56,44,${.2+.1*Math.sin(t*9)})`);[108,262,430].forEach((x,k)=>{if(parts[k]){g.font='700 33px "Golos Text",sans-serif';g.textAlign='left';g.fillStyle='#a51d13';g.fillText(parts[k],x,y+56,k===2?195:300)}});
+ if(t%.8<.45){const k=parts.length-1;g.font='700 33px "Golos Text",sans-serif';R([108,262,430][k]+Math.min(k===2?195:300,g.measureText(parts[k]).width)+5,y+26,4,38,'#a51d13')}});
 }
 function desk(t,o){const ring=o.ring&&t%2.4<1.25,sh=ring?Math.sin(t*95)*5:0;
  R(0,0,W,H,LG(0,0,0,H,'#071112','#241509','#0c0603'));for(let i=0;i<14;i++)R(0,520+i*58,W,2,'rgba(0,0,0,.25)');glow(120,380,640,'240,165,75',.34);
@@ -415,8 +417,8 @@ function draw(){const s=Math.max(C.width/W,C.height/H);g.setTransform(s,0,0,s,(C
 function loop(n){const dt=Math.min(.1,(n-prev)/1000);prev=n;if(!paused){step(dt);draw()}requestAnimationFrame(loop)}
 new ResizeObserver(()=>{fit();draw()}).observe(C);fit();
 $('who').onchange=who;
-$('pickme').onsubmit=async e=>{e.preventDefault();const n=$('who').value,b=$('go');if(!n){$('err2').textContent='Əvvəlcə adını seç.';return}
- audio();b.disabled=true;b.textContent='Yoxlanılır…';if(await claim(n)){me=n;store.set('mh-who',n);b.textContent='Səslər yüklənir…';await Promise.race([voices(),new Promise(r=>setTimeout(r,9000))]);who();play(INTRO)}
+$('pickme').onsubmit=async e=>{e.preventDefault();const b=$('go');let n=$('who').value;if(!n){$('err2').textContent='Əvvəlcə adını seç.';return}
+ audio();b.disabled=true;b.textContent='Yoxlanılır…';if(n=await claim(n)){me=n;store.set('mh-who',n);b.textContent='Səslər yüklənir…';await Promise.race([voices(),new Promise(r=>setTimeout(r,9000))]);who();play(INTRO)}
  b.disabled=false;b.textContent='Başla'};
 $('a').onclick=()=>choose('a');$('b').onclick=()=>choose('b');
 $('other').onclick=()=>{pick=pick==='a'?'b':'a';play(pick==='a'?A_:B_)};$('again').onclick=()=>{hush();amb(.2,3000);who();show('start')};
