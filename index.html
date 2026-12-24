@@ -11,12 +11,16 @@
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--night);color:var(--ink);font:17px/1.45 "Golos Text",system-ui,sans-serif;overflow:hidden}
-#stage{position:relative;height:100vh;height:100dvh;max-width:calc(100dvh*.62);margin:auto;overflow:hidden;background:#000}
-canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#stage{position:relative;height:100vh;height:100dvh;--w:min(100vw,calc(100dvh*.62));overflow:hidden;background:#04090b}
+canvas{position:absolute;display:block}
+#c{top:0;left:calc(50% - var(--w)/2);width:var(--w);height:100%}
+#glow{inset:-8%;width:116%;height:116%;filter:blur(46px) brightness(.62) saturate(1.25)}
+#cap,.pan{width:var(--w);margin-inline:auto}
+#key{display:none}
 button,select,input{font:inherit;color:inherit;min-height:48px;border-radius:10px;cursor:pointer}
 :focus-visible{outline:3px solid var(--lamp);outline-offset:3px}
 [hidden]{display:none!important}
-#cap{position:absolute;inset:auto 18px 12%;text-align:center;font-weight:700;font-size:clamp(24px,4vh,34px);line-height:1.25;text-wrap:balance;text-shadow:0 0 3px #000,0 2px 10px #000,0 0 26px #000;pointer-events:none}
+#cap{position:absolute;inset:auto 0 12%;padding:0 18px;text-align:center;font-weight:700;font-size:clamp(24px,4vh,34px);line-height:1.25;text-wrap:balance;text-shadow:0 0 3px #000,0 2px 10px #000,0 0 26px #000;pointer-events:none}
 #cap span{display:inline-block;margin:0 .14em;transition:transform .12s,color .12s}#cap .on{color:#ffc65c;transform:scale(1.13)}
 #cap small{display:block;width:max-content;margin:0 auto 8px;padding:3px 12px;border-radius:20px;background:var(--red);font-size:14px;text-shadow:none}#cap small.r{background:#8b6a45}#cap small.u{background:#7d3044}
 #bar{position:absolute;top:10px;right:10px;display:flex;gap:8px}
@@ -38,14 +42,32 @@ select,input{width:100%;padding:0 14px;background:#12211f;border:1px solid #4760
 .ch span{flex:none;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font:700 25px Oswald,sans-serif}
 #a{border-color:var(--red);background:#3a0f0c}#a span{background:var(--red)}
 #b{border-color:#3e8f86;background:#0b2b29}#b span{background:#2b766e}
+/* computer: the scene keeps its shape and takes the full height, menus move beside it */
+@media(min-width:1100px) and (min-aspect-ratio:3/2){
+#c{box-shadow:0 0 90px 10px #000c}
+#start,#end{width:auto;margin:0;inset:0 calc(50% + var(--w)/2) 0 0;padding:32px clamp(24px,3.2vw,64px);background:none;justify-content:flex-start;overflow-y:auto}
+#start>:first-child,#end>:first-child{margin-top:auto}#start>:last-child,#end>:last-child{margin-bottom:auto}
+#end h2{text-align:left;font-size:52px}#ch{text-align:left!important}
+#start h1{font-size:clamp(52px,5.4vw,96px)}
+#ask{width:auto;margin:0;padding:0;display:grid;grid-template:"a q b" auto "a t b" auto/1fr var(--w) 1fr;align-content:center;align-items:center;gap:18px 0;background:#03080a8c}
+#ask h2{grid-area:q;font-size:46px;padding:0 24px;text-shadow:0 2px 24px #000}#ask #tm{grid-area:t;margin:0 48px}
+#ask .ch{margin:0 clamp(18px,2.6vw,52px);flex-direction:column;justify-content:center;text-align:center;min-height:clamp(220px,40vh,380px);font-size:clamp(22px,1.9vw,30px);transition:transform .15s,filter .15s}
+#a{grid-area:a}#b{grid-area:b}#ask .ch span{width:84px;height:84px;font-size:46px}
+.ch:hover,.go:hover,.alt:hover,#bar button:hover{filter:brightness(1.25)}#ask .ch:hover{transform:scale(1.03)}
+#bar{top:18px;right:18px}#key{display:block;position:absolute;right:24px;bottom:20px;text-align:right;color:#a9b8b2;font-size:14px;line-height:1.7}
+#key kbd{font:600 13px "Golos Text",sans-serif;border:1px solid #5c716a;border-radius:5px;padding:1px 7px;margin-right:4px;color:var(--ink)}
+.idle{cursor:none}#bar,#key{transition:opacity .4s}.idle #bar,.idle #key{opacity:0}}
 #tm{height:6px;border-radius:3px;background:#ffffff2b;overflow:hidden}#tm i{display:block;height:100%;background:var(--lamp);transform-origin:left}
 </style></head><body>
 <main id="stage">
+<canvas id="glow" width="64" height="36" aria-hidden="true"></canvas>
 <canvas id="c" role="img" aria-label="Animasiyalı hekayə"></canvas>
 <div id="cap" aria-live="polite"></div>
+<div id="key"><kbd>Boşluq</kbd>pauza<br><kbd>M</kbd>səs<br><kbd>F</kbd>tam ekran<br><kbd>A</kbd><kbd>B</kbd>seçim</div>
 <div id="bar" hidden>
 <button id="mute" aria-label="Səsi söndür və ya yandır"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path id="wav" d="M17 9q2 3 0 6M20 6q4 6 0 12"/></svg></button>
-<button id="pause" aria-label="Dayandır və ya davam et"><svg viewBox="0 0 24 24"><path id="pi" d="M8 5v14M16 5v14"/></svg></button></div>
+<button id="pause" aria-label="Dayandır və ya davam et"><svg viewBox="0 0 24 24"><path id="pi" d="M8 5v14M16 5v14"/></svg></button>
+<button id="full" aria-label="Tam ekran" hidden><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div>
 <section class="pan" id="start">
 <h1>Mərkəz<br>Horror</h1><p><b>1-ci seriya: Otaq 4.</b> Mərkəzdə cəmi üç otaq var.</p>
 <form id="gate" style="display:grid;gap:12px"><label>Komandanın kodu<input id="code" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="go" maxlength="60" required></label>
@@ -69,7 +91,7 @@ const API='https://cgwmfwkfasmwyqivnsqr.supabase.co/rest/v1/rpc/',KEY='sb_publis
 const store={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v)}catch{}}};
 const rpc=async(fn,body)=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),12000);try{const r=await fetch(API+fn,{method:'POST',signal:c.signal,headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(body)});if(!r.ok)throw Error(r.status);return await r.json()}finally{clearTimeout(t)}};
 /* new episodes reach every installed app by themselves: when the game opens or comes back to the screen it compares versions */
-const VER='20261224210449';
+const VER='20261224210942';
 async function fresh(){if(mode!=='start'&&mode!=='end')return;try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();
  if(!/^[0-9a-z]{4,20}$/.test(v)||v===VER||sessionStorage.getItem('mh-try')===v||(mode!=='start'&&mode!=='end')||$('pin').value||$('newname').value)return;sessionStorage.setItem('mh-try',v);location.replace('./?v='+v)}catch{}}
 const NEW='+';let code='',team=[],token='';
@@ -409,7 +431,7 @@ function done(){if(seq===INTRO){show('ask');tl=12;hb=0;say('n7');$('a').focus({p
 function step(dt){clock+=dt;kick=Math.max(0,kick-dt*2.2);captions(dt);
  if(mode==='play'){t+=dt;const s=seq[i];while(si<s.snd.length&&s.snd[si][0]<=t)S[s.snd[si++][1]]();while(s.vo&&ci<s.vo.length&&s.vo[ci][0]<=t){const v=s.vo[ci++];say(v[1],t-v[0])}if(t>=s.d)i+1<seq.length?shot(i+1):done()}
  else if(mode==='ask'){tl-=dt;hb-=dt;if(hb<0){S.heart();hb=mix(.45,1,cl(tl/12))}$('tm').firstChild.style.transform=`scaleX(${cl(tl/12)})`;if(tl<=0)choose('a')}else idle+=dt}
-function fit(){const r=C.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);const w=Math.round(r.width*d),h=Math.round(r.height*d);if(C.width!==w||C.height!==h){C.width=w;C.height=h}}
+function fit(){const r=C.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);const q=Math.min(1,1800/(r.height*d||1)),w=Math.round(r.width*d*q),h=Math.round(r.height*d*q);if(C.width!==w||C.height!==h){C.width=w;C.height=h}}
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const gr=document.createElement('canvas');gr.width=gr.height=160;{const x=gr.getContext('2d'),d=x.createImageData(160,160);for(let i=0;i<d.data.length;i+=4){d.data[i]=d.data[i+1]=d.data[i+2]=Math.random()*255;d.data[i+3]=17}x.putImageData(d,0,0)}
 function draw(){const s=Math.max(C.width/W,C.height/H);g.setTransform(s,0,0,s,(C.width-W*s)/2,(C.height-H*s)/2);
@@ -418,7 +440,9 @@ function draw(){const s=Math.max(C.width/W,C.height/H);g.setTransform(s,0,0,s,(C
  if(mode==='play'&&i===0&&t<.5)R(0,0,W,H,`rgba(0,0,0,${1-t*2})`);
  const v=g.createRadialGradient(360,600,300,360,640,800);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(0,0,0,.7)');R(0,0,W,H,v);
  const p=g.createPattern(gr,'repeat');g.save();g.translate(-rnd(Math.floor(clock*18))*160,-rnd(Math.floor(clock*18)+7)*160);g.fillStyle=p;g.fillRect(0,0,W+160,H+160);g.restore()}
-function loop(n){const dt=Math.min(.1,(n-prev)/1000);prev=n;if(!paused){step(dt);draw()}requestAnimationFrame(loop)}
+const GL=$('glow').getContext('2d');let gn=0,mv=0;
+const halo=()=>{if(gn++%4||innerWidth<=C.clientWidth+2)return;GL.drawImage(C,0,C.height*.12,C.width,C.height*.76,0,0,64,36)};
+function loop(n){const dt=Math.min(.1,(n-prev)/1000);prev=n;if(!paused){step(dt);draw();halo()}if(mode==='play'&&!paused&&n-mv>2600)$('stage').classList.add('idle');requestAnimationFrame(loop)}
 new ResizeObserver(()=>{fit();draw()}).observe(C);fit();
 $('who').onchange=who;
 $('pickme').onsubmit=async e=>{e.preventDefault();const b=$('go');let n=$('who').value;if(!n){$('err2').textContent='Əvvəlcə adını seç.';return}
@@ -427,10 +451,17 @@ $('pickme').onsubmit=async e=>{e.preventDefault();const b=$('go');let n=$('who')
 $('a').onclick=()=>choose('a');$('b').onclick=()=>choose('b');
 $('other').onclick=()=>{pick=pick==='a'?'b':'a';play(pick==='a'?A_:B_)};$('again').onclick=()=>{hush();amb(.2,3000);who();show('start')};
 $('pause').onclick=()=>setP(!paused);$('mute').onclick=()=>{muted=!muted;$('wav').style.display=muted?'none':'';if(A)out.gain.value=muted?0:.6};
+{const root=document.documentElement,full=()=>{document.fullscreenElement?document.exitFullscreen():root.requestFullscreen?.().catch(()=>{})};
+ if(document.fullscreenEnabled&&matchMedia('(hover:hover) and (pointer:fine)').matches)$('full').hidden=false;$('full').onclick=full;
+ const wake=()=>{mv=performance.now();$('stage').classList.remove('idle')};addEventListener('pointermove',wake);addEventListener('pointerdown',wake);
+ addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||e.repeat||/INPUT|SELECT/.test(e.target.tagName))return;const k=e.code;
+  if(k==='KeyF'&&!$('full').hidden)full();else if(k==='KeyM')$('mute').click();else if(mode==='play'&&k==='Space'){e.preventDefault();setP(!paused)}
+  else if(mode==='ask'&&(k==='KeyA'||k==='ArrowLeft'))choose('a');else if(mode==='ask'&&(k==='KeyB'||k==='ArrowRight'))choose('b');wake()})}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)fresh();else if(mode!=='start'&&mode!=='end')setP(true)});
 /* install hint: hidden inside the installed app */
 {const ua=navigator.userAgent,app=/MerkezHorrorApp/.test(ua)||navigator.standalone||matchMedia('(display-mode:standalone)').matches,ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1);
  if(!app&&(ios||/Android/.test(ua))){const p=$('inst');p.hidden=false;if(ios)p.textContent='iPhone-a quraşdır: Safari-də «Paylaş» düyməsinə bas, sonra «Ana ekrana əlavə et» seç.';else{const a=document.createElement('a');a.href='merkez-horror.apk';a.textContent='Android tətbiqini yüklə';p.append(a)}}}
+addEventListener('beforeinstallprompt',e=>{if(/Android/.test(navigator.userAgent))return;e.preventDefault();const p=$('inst'),b=document.createElement('button');b.type='button';b.className='alt';b.style.width='100%';b.textContent='Kompüterə quraşdır';b.onclick=()=>{e.prompt();p.hidden=true};p.replaceChildren(b);p.hidden=false});
 window.otaq={who(n){me=n},at(q,n,x){seq={i:INTRO,a:A_,b:B_}[q];show('play');hush();shot(n);kick=0;step(x);kick=0;paused=true;captions(0);draw()},len:()=>[INTRO,A_,B_].map(q=>q.map(s=>+s.d.toFixed(1))),VO,vb:()=>VB&&VB.duration};
 requestAnimationFrame(loop);fresh();
 }</script></body></html>

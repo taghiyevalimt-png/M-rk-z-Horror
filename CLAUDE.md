@@ -14,3 +14,4 @@
 - После каждого изменения присылать владельцу обе ссылки:
   Android https://taghiyevalimt-png.github.io/M-rk-z-Horror/merkez-horror.apk
   iPhone https://taghiyevalimt-png.github.io/M-rk-z-Horror/ (Safari → «Поделиться» → «На экран Домой»)
+- Компьютер: сцены те же, меню и выбор A/B по бокам (`@media min-width:1100px`). Сами сцены под широкий экран не перерисовывать (указание владельца 25.12.2026).
