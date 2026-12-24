@@ -98,7 +98,7 @@ const API='https://cgwmfwkfasmwyqivnsqr.supabase.co/rest/v1/rpc/',KEY='sb_publis
 const store={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v)}catch{}}};
 const rpc=async(fn,body)=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),12000);try{const r=await fetch(API+fn,{method:'POST',signal:c.signal,headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(body)});if(!r.ok)throw Error(r.status);return await r.json()}finally{clearTimeout(t)}};
 /* new episodes reach every installed app by themselves: when the game opens or comes back to the screen it compares versions */
-const VER='20261224211913';
+const VER='20261224212137';
 async function fresh(){if(mode!=='start'&&mode!=='end')return;try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();
  if(!/^[0-9a-z]{4,20}$/.test(v)||v===VER||sessionStorage.getItem('mh-try')===v||(mode!=='start'&&mode!=='end')||$('pin').value||$('newname').value)return;sessionStorage.setItem('mh-try',v);location.replace('./?v='+v)}catch{}}
 const NEW='+';let code='',team=[],token='';
@@ -458,9 +458,9 @@ function draw(){const s=Math.max(C.width/W,C.height/H);g.setTransform(s,0,0,s,(C
  if(mode==='play'&&i===0&&t<.5)R(0,0,W,H,`rgba(0,0,0,${1-t*2})`);
  const v=g.createRadialGradient(360,600,300,360,640,800);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(0,0,0,.7)');R(0,0,W,H,v);
  const p=g.createPattern(gr,'repeat');g.save();g.translate(-rnd(Math.floor(clock*18))*160,-rnd(Math.floor(clock*18)+7)*160);g.fillStyle=p;g.fillRect(0,0,W+160,H+160);g.restore()}
-const GL=$('glow').getContext('2d');let gn=0,mv=0;
+const GL=$('glow').getContext('2d');let gn=0,mv=0,wk=0;
 const halo=()=>{if(gn++%4||innerWidth<=C.clientWidth+2)return;GL.drawImage(C,0,C.height*.12,C.width,C.height*.76,0,0,64,36)};
-function loop(n){const dt=Math.min(.1,(n-prev)/1000);prev=n;if(!paused){step(dt);draw();halo()}if(mode==='play'&&!paused&&n-mv>2600)$('stage').classList.add('idle');requestAnimationFrame(loop)}
+function loop(n){const dt=Math.min(.1,(n-prev)/1000);prev=n;if(A&&!paused&&!document.hidden&&A.state!=='running'&&n-wk>400){wk=n;A.resume().catch(()=>{})}if(!paused){step(dt);draw();halo()}if(mode==='play'&&!paused&&n-mv>2600)$('stage').classList.add('idle');requestAnimationFrame(loop)}
 new ResizeObserver(()=>{fit();draw()}).observe(C);fit();
 $('who').onchange=who;
 $('pickme').onsubmit=async e=>{e.preventDefault();const b=$('go');let n=$('who').value;if(!n){$('err2').textContent='Əvvəlcə adını seç.';return}
