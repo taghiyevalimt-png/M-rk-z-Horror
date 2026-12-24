@@ -68,6 +68,10 @@ const $=i=>document.getElementById(i),C=$('c'),g=C.getContext('2d'),W=720,H=1280
 const API='https://cgwmfwkfasmwyqivnsqr.supabase.co/rest/v1/rpc/',KEY='sb_publishable_8o5mZ5Ykxin7eZsbDwhRUw_H0Yc94sx',EP=1;
 const store={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v)}catch{}}};
 const rpc=async(fn,body)=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),12000);try{const r=await fetch(API+fn,{method:'POST',signal:c.signal,headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(body)});if(!r.ok)throw Error(r.status);return await r.json()}finally{clearTimeout(t)}};
+/* new episodes reach every installed app by themselves: when the game opens or comes back to the screen it compares versions */
+const VER='20261224210449';
+async function fresh(){if(mode!=='start'&&mode!=='end')return;try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();
+ if(!/^[0-9a-z]{4,20}$/.test(v)||v===VER||sessionStorage.getItem('mh-try')===v||(mode!=='start'&&mode!=='end')||$('pin').value||$('newname').value)return;sessionStorage.setItem('mh-try',v);location.replace('./?v='+v)}catch{}}
 const NEW='+';let code='',team=[],token='';
 /* each name belongs to whoever set its PIN; this phone keeps a token and is not asked again */
 const tokens=()=>{try{return JSON.parse(store.get('mh-tokens'))||{}}catch{return{}}};
@@ -330,7 +334,7 @@ const VO={"n1":{"k":"n","fx":"","o":0.0,"d":3.99,"w":[[0.12,"Saat",0],[0.6,"23:4
 "n8":{"k":"n","fx":"","o":69.648,"d":1.62,"w":[[0.06,"Növbəti…",0],[1.06,"sənsən.",0]],"e":"01543103431124442000000001336531232110000"}};
 const D=id=>VO[id].d,at=(id,n)=>VO[id].w[n][0];
 let V=null,VB=null,vs=null,VQ;
-function voices(){if(VQ||!A)return VQ;VQ=fetch('vo.mp3').then(r=>r.arrayBuffer()).then(b=>new Promise((y,n)=>A.decodeAudioData(b,y,n))).then(b=>{VB=b}).catch(()=>{VQ=null});return VQ}
+function voices(){if(VQ||!A)return VQ;VQ=fetch('vo.mp3?v='+VER).then(r=>r.arrayBuffer()).then(b=>new Promise((y,n)=>A.decodeAudioData(b,y,n))).then(b=>{VB=b}).catch(()=>{VQ=null});return VQ}
 function hush(){if(vs)try{vs.stop()}catch{}vs=null;V=null;$('cap').innerHTML=''}
 function say(id,late=0){hush();const v=VO[id];V={id,k:v.k,t:late,g:-1,i:-1};if(!VB||!A||late>v.d)return;const n=vs=A.createBufferSource();n.buffer=VB;let q=n;
  const go=A.createGain();go.gain.value=v.fx==='x'?2.2:v.k==='n'?2.1:1.6;
@@ -423,10 +427,10 @@ $('pickme').onsubmit=async e=>{e.preventDefault();const b=$('go');let n=$('who')
 $('a').onclick=()=>choose('a');$('b').onclick=()=>choose('b');
 $('other').onclick=()=>{pick=pick==='a'?'b':'a';play(pick==='a'?A_:B_)};$('again').onclick=()=>{hush();amb(.2,3000);who();show('start')};
 $('pause').onclick=()=>setP(!paused);$('mute').onclick=()=>{muted=!muted;$('wav').style.display=muted?'none':'';if(A)out.gain.value=muted?0:.6};
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&mode!=='start'&&mode!=='end')setP(true)});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)fresh();else if(mode!=='start'&&mode!=='end')setP(true)});
 /* install hint: hidden inside the installed app */
 {const ua=navigator.userAgent,app=/MerkezHorrorApp/.test(ua)||navigator.standalone||matchMedia('(display-mode:standalone)').matches,ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1);
  if(!app&&(ios||/Android/.test(ua))){const p=$('inst');p.hidden=false;if(ios)p.textContent='iPhone-a quraşdır: Safari-də «Paylaş» düyməsinə bas, sonra «Ana ekrana əlavə et» seç.';else{const a=document.createElement('a');a.href='merkez-horror.apk';a.textContent='Android tətbiqini yüklə';p.append(a)}}}
 window.otaq={who(n){me=n},at(q,n,x){seq={i:INTRO,a:A_,b:B_}[q];show('play');hush();shot(n);kick=0;step(x);kick=0;paused=true;captions(0);draw()},len:()=>[INTRO,A_,B_].map(q=>q.map(s=>+s.d.toFixed(1))),VO,vb:()=>VB&&VB.duration};
-requestAnimationFrame(loop);
+requestAnimationFrame(loop);fresh();
 }</script></body></html>
