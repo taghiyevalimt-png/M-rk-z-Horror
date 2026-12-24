@@ -20,9 +20,11 @@ python3 tests/check.py
 python3 tests/flow.py
 # только известные папки: посторонний файл не попадёт в открытый репозиторий
 git add -u
-git add index.html version.txt vo.mp3 ep episodes tests/*.py tools/*.py db/*.sql
+git add index.html version.txt ep episodes tests/*.py tools/*.py db/*.sql
 # репозиторий открытый: слова из .private-words (код команды и т. п.) не должны в него попасть
-if [ -f .private-words ] && git diff --cached -U0 | grep '^+' | grep -nE -f .private-words; then git reset -q; echo "СТОП: в файлах секретные слова, ничего не выложено"; exit 1; fi
+if ! grep -q '[^[:space:]]' .private-words 2>/dev/null; then git reset -q; echo "СТОП: нет файла .private-words, проверить секретные слова нечем"; exit 1; fi
+P=$(mktemp); grep '[^[:space:]]' .private-words > "$P"
+if printf '%s' "$1" | grep -qiE -f "$P" || git diff --cached -U0 --text | grep -a '^+' | grep -qaiE -f "$P"; then git reset -q; echo "СТОП: в файлах или в описании секретные слова, ничего не выложено"; exit 1; fi
 if git status --porcelain | grep '^??'; then echo "Эти файлы не добавлены. Нужны они или нет?"; fi
 git -c user.name=Claude -c user.email=noreply@anthropic.com commit -qm "$1"
 git push

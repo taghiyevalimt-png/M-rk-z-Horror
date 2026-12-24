@@ -46,6 +46,8 @@ select,input{width:100%;padding:0 14px;background:#12211f;border:1px solid #4760
 .ch span{flex:none;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font:700 25px Oswald,sans-serif}
 #a{border-color:var(--red);background:#3a0f0c}#a span{background:var(--red)}
 #b{border-color:#3e8f86;background:#0b2b29}#b span{background:#2b766e}
+@media(max-width:1099px),(max-aspect-ratio:3/2){#ask{justify-content:flex-start;overflow-y:auto}#ask>:first-child{margin-top:auto}#ask>:last-child{margin-bottom:auto}}
+@media(max-height:480px) and (orientation:landscape){#start,#ask,#end{width:min(100vw,440px)}#ask{padding:60px 22px 10px}}
 /* computer: the scene keeps its shape and takes the full height, menus move beside it */
 @media(min-width:1100px) and (min-aspect-ratio:3/2){
 #c{box-shadow:0 0 90px 10px #000c}
@@ -108,7 +110,7 @@ const API='https://cgwmfwkfasmwyqivnsqr.supabase.co/rest/v1/rpc/',KEY='sb_publis
 const mem={},store={get(k){if(k in mem)return mem[k];try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v);delete mem[k]}catch{mem[k]=v}},json(k,d){try{return JSON.parse(this.get(k))||d}catch{return d}}};
 const rpc=async(fn,body)=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),12000);try{const r=await fetch(API+fn,{method:'POST',signal:c.signal,headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(body)});if(!r.ok)throw Error(r.status);return await r.json()}finally{clearTimeout(t)}};
 /* new episodes reach every installed app by themselves: when the game opens or comes back to the screen it compares versions */
-const VER='20261224220251';let busy=false;
+const VER='20261224231143';let busy=false;
 async function fresh(){const no=()=>mode!=='start'||busy||$('pin').value||$('newname').value||(!$('gate').hidden&&document.activeElement===$('code'));if(no())return;try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();
  /* the hosting may serve an old page for about 10 minutes after a new version: try again later, never in a loop */
  let tried=[];try{tried=(sessionStorage.getItem('mh-try')||'').split('|')}catch{return}
@@ -122,27 +124,29 @@ const setToken=(n,v)=>{const t=tokens();if(v)t[n]=v;else delete t[n];store.set('
 /* what each player on this phone has chosen: {name:{episode:'a'}}; the server's answer wins */
 const done_=n=>own(store.json('mh-done',{}),n)||{};
 const setDone=(n,d)=>{const x=store.json('mh-done',{});x[n]={...own(x,n),...d};store.set('mh-done',JSON.stringify(x))};
-async function sync(n){const tk=tokenOf(n);if(!tk)return;let d;try{d=await rpc('my_votes',{p_token:tk})}catch{return}
- if(d)setDone(n,d);else if(tokenOf(n)===tk)setToken(n,'');if(mode==='start'&&!busy&&$('who').value===n&&!$('pin').value)who(true)}
+const seen_=n=>own(store.json('mh-seen',{}),n)||[];
+async function sync(n){const tk=tokenOf(n);if(!tk)return;const mine=()=>pend().filter(v=>v.who===n).map(v=>[v.ep,v.k]),q=mine();let d;try{d=await rpc('my_votes',{p_token:tk})}catch{return}
+ if(d){const x=store.json('mh-done',{});x[n]={...Object.fromEntries([...q,...mine()]),...d};store.set('mh-done',JSON.stringify(x))}else if(tokenOf(n)===tk)setToken(n,'');if(mode==='start'&&!busy&&$('who').value===n&&!$('pin').value){who(true);if(!picked)eps()}}
 /* votes wait here until the server has them: no internet, a closed app or a new PIN must not lose one */
-const pend=()=>store.json('mh-pend',[]),setPend=p=>store.set('mh-pend',JSON.stringify(p));let flushing=null;
-function flush(){return flushing=flushing||(async()=>{for(const v of pend()){const tk=tokenOf(v.who)||v.tok;if(!tk)continue;let ok;
+const pend=()=>store.json('mh-pend',[]),setPend=p=>store.set('mh-pend',JSON.stringify(p));let flushing=null,more=0;
+function flush(){if(flushing)more=1;return flushing=flushing||(async()=>{do{more=0;for(const v of pend()){const tk=tokenOf(v.who)||v.tok;if(!tk)continue;let ok;
  try{ok=await rpc('save_vote',{p_code:code||store.get('mh-code')||'',p_token:tk,p_episode:v.ep,p_choice:v.k})}catch{continue}
  if(ok)setPend(pend().filter(x=>x.who!==v.who||x.ep!==v.ep));
- else{let alive=1;try{alive=await rpc('my_votes',{p_token:tk})}catch{}if(alive===null){if(tokenOf(v.who)===tk)setToken(v.who,'');setPend(pend().map(x=>x.who===v.who&&x.tok===tk?{...x,tok:''}:x))}}}})().finally(()=>{flushing=null})}
+ else{let alive=1;try{alive=await rpc('my_votes',{p_token:tk})}catch{}if(alive===null){if(tokenOf(v.who)===tk)setToken(v.who,'');setPend(pend().map(x=>x.who===v.who&&x.tok===tk?{...x,tok:''}:x))}}}}while(more)})().finally(()=>{flushing=null})}
 addEventListener('online',()=>flush());
 /* episodes on the start screen: the unfinished one, else the first not seen, else the newest */
-function eps(keepPick){const n=$('who').value,d=done_(n),s=spot(),old=+$('ep').value,un=LIST.find(x=>!d[x.id]);
- $('ep').replaceChildren(...LIST.map(x=>new Option(x.id+'. '+x.title+(d[x.id]?' ✓':''),x.id)));$('ep').value=keepPick&&old?old:s?s.ep:(un||LIST[LIST.length-1]).id;$('epbox').hidden=LIST.length<2;epText()}
+function eps(keepPick){const n=$('who').value,d=done_(n),sn=seen_(n),s=spot(),old=+$('ep').value,was=x=>d[x.id]||sn.includes(x.id),un=LIST.find(x=>!was(x));
+ $('ep').replaceChildren(...LIST.map(x=>new Option(x.id+'. '+x.title+(was(x)?' ✓':''),x.id)));$('ep').value=keepPick&&old?old:s?s.ep:(un||LIST[LIST.length-1]).id;$('epbox').hidden=LIST.length<2;epText()}
 function epText(){const x=LIST.find(x=>x.id===+$('ep').value);$('ept').firstChild.textContent=x.id+'-ci seriya: '+x.title+'.';$('ept').lastChild.textContent=' '+x.note;goText()}
 function goText(){const c=spot(),here=c&&c.ep===+$('ep').value;$('cont').hidden=!here;$('go').textContent=here?'Əvvəldən başla':'Başla';$('go').className=here?'alt':'go'}
-function who(quiet){eps(quiet===true);const n=$('who').value,fresh=n===NEW,p=team.find(x=>x.name===n),need=fresh||!!p&&!tokenOf(n);$('newbox').hidden=!fresh;$('newname').required=fresh;$('pinbox').hidden=!need;$('pin').required=need;$('pin').value='';if(quiet!==true)$('err2').textContent='';
+function who(quiet){eps(quiet===true);const n=$('who').value,fresh=n===NEW,p=team.find(x=>x.name===n),need=fresh||!!p&&!tokenOf(n);$('newbox').hidden=!fresh;if(!fresh)$('newname').value='';$('newname').required=fresh;$('pinbox').hidden=!need;$('pin').required=need;$('pin').value='';if(quiet!==true)$('err2').textContent='';
  if(need)$('pint').textContent=p&&p.taken?'PIN kodunu yaz':'Özün üçün 4 rəqəmli PIN yarat və yadda saxla'}
 const WHY={pin:'PIN səhvdir.',locked:'Çox səhv cəhd oldu. 10 dəqiqə sonra yenidən yoxla.',format:'PIN 4 rəqəmdən ibarət olmalıdır.',code:'Komandanın kodu dəyişib. Səhifəni yenilə.',player:'Bu ad siyahıda yoxdur.',name:'Ad 2–16 işarədən ibarət olmalı və hərflə başlamalıdır.',exists:'Bu ad artıq var. Sənindirsə, PIN kodunu yaz. Deyilsə, başqa ad seç.',full:'Siyahı doludur.'};
 const flat=n=>n.replace(/[İIı]/g,'i').toLowerCase().replace(/[ .'-]/g,'');
 async function claim(n){if(n===GUEST){token='';return n}const fresh=n===NEW;if(tokenOf(n)){token=tokenOf(n);return n}
  let d;const say=x=>{$('err2').textContent=x};try{d=fresh?await rpc('register_player',{p_code:code,p_name:$('newname').value,p_pin:$('pin').value}):await rpc('claim_player',{p_code:code,p_player:n,p_pin:$('pin').value})}catch(e){say(oops(e));return false}
  if(!d||!d.token){const why=d&&d.error;
+  if(why==='code'){code='';store.set('mh-code','');$('code').value=$('pin').value='';$('pickme').hidden=true;$('gate').hidden=false;$('err').textContent='Komandanın kodu dəyişib. Yeni kodu yaz.';return false}
   /* the name is taken, or our own earlier answer was lost on the way: show it in the list and ask for its PIN */
   if(why==='exists'){const w=flat($('newname').value);try{const l=await rpc('team_list',{p_code:code});if(l)names(l)}catch{}const p=team.find(x=>flat(x.name)===w);if(p){$('who').value=p.name;who()}}
   if(why==='pin'){const p=team.find(x=>x.name===n);if(p&&!p.taken){p.taken=true;who();say('Bu adı artıq başqası götürüb. Sənindirsə, PIN kodunu yaz.');return false}$('pin').value=''}
@@ -160,8 +164,8 @@ $('gate').onsubmit=e=>{e.preventDefault();enter($('code').value.trim().toLowerCa
 let saved=null;
 /* the first choice counts for ever, a replay does not change it */
 async function results(){const box=$('res'),n=$('note'),ep=EP,first=token?done_(me)[ep]:'';box.hidden=true;const tell=x=>{n.textContent=x;n.hidden=!x};
- tell(late?'Vaxt bitdi, səs verilmədi. Yenidən baxıb seçə bilərsən.':first&&first!==pick?'Sənin səsin '+first.toUpperCase()+' olaraq qalır: ilk seçim sayılır.':'');
- try{await saved;const d=await rpc('episode_results',{p_code:code,p_episode:ep});if(mode!=='end'||EP!==ep)return;if(d){for(const k of['a','b'])$('r'+k).lastElementChild.textContent=d[k].join(', ')||'Hələ heç kim';box.hidden=false}}catch{if(mode==='end'&&!n.textContent)tell('Nəticələr yüklənmədi.')}
+ tell(late&&!first?'Vaxt bitdi, səs verilmədi. Yenidən baxıb seçə bilərsən.':first&&first!==pick?'Sənin səsin '+first.toUpperCase()+' olaraq qalır: ilk seçim sayılır.':'');
+ try{await saved;if(token&&!late){await sync(me);const f=done_(me)[ep];if(mode==='end'&&EP===ep&&f&&f!==pick)tell('Sənin səsin '+f.toUpperCase()+' olaraq qalır: ilk seçim sayılır.')}const d=await rpc('episode_results',{p_code:code,p_episode:ep});if(mode!=='end'||EP!==ep)return;if(d){for(const k of['a','b'])$('r'+k).lastElementChild.textContent=d[k].join(', ')||'Hələ heç kim';box.hidden=false}else tell('Komandanın kodu dəyişib. Nəticələr üçün yeni kodu yaz.')}catch{if(mode==='end'&&!n.textContent)tell('Nəticələr yüklənmədi.')}
  if(mode==='end'&&pend().some(v=>v.who===me&&v.ep===ep))tell('Səsin yadda saxlanıldı. İnternet olanda özü göndəriləcək.')}
 let me='';
 
@@ -292,7 +296,7 @@ function door4(t){const op=ss(4.4,6.6,t)*150,turn=ss(1.6,2.6,t)-ss(2.9,3.2,t)+ss
  R(-200,1080,1120,400,LG(0,1080,0,1300,'#141d1c','#030606'));
  R(150,1072,420,12,'#f2a748');const fx=290+Math.sin(t*.6)*8;for(const x of[fx,fx+90])R(x,1072,48,12,'#0a0402');glow(360,1080,360,'242,160,64',.5);
  g.fillStyle='rgba(0,0,0,.6)';for(const x of[fx,fx+90]){g.beginPath();g.moveTo(x,1084);g.lineTo(x+48,1084);g.lineTo(x+70,1280);g.lineTo(x-24,1280);g.fill()}
- });if(op>1)shade(212+op*.1,640,1.05,ss(5.4,6.8,t)*.9)}
+ if(op>1)shade(212+op*.1,640,1.05,ss(5.4,6.8,t)*.9)})}
 const black=()=>R(0,0,W,H,'#000');
 
 /* ---------- characters seen from the front: smooth faces, no features ---------- */
@@ -369,7 +373,7 @@ function rainface(t,o={}){R(0,0,W,H,LG(0,0,0,H,'#0a1620','#14262e','#05090c'));f
 
 /* ---------- sound: effects only, no music ---------- */
 let A,out,nb,rg,rf,hb=0,kick=0;
-function audio(){if(A){A.resume();return}try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch{}try{A=new(window.AudioContext||window.webkitAudioContext)()}catch{return}
+function audio(){if(A){A.resume().catch(()=>{});return}try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch{}try{A=new(window.AudioContext||window.webkitAudioContext)()}catch{return}
  A.onstatechange=()=>{if(A.state==='interrupted'&&(mode==='play'||mode==='ask'))setP(true)};
  out=A.createGain();const cp=A.createDynamicsCompressor();out.connect(cp).connect(A.destination);
  nb=A.createBuffer(1,A.sampleRate*3,A.sampleRate);const d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
@@ -386,7 +390,7 @@ const S={tick(){N(.04,3200,6,.35)},key(){N(.05,1900,2,.4);N(.05,500,2,.3,{at:.01
 /* ---------- voices: one sound file, cut by the times in VO ---------- */
 let VO={};
 let V=null,VB=null,vs=null,VQ;
-function voices(){if(VQ||!A)return VQ;const e=CUR;return VQ=fetch(e.audio).then(r=>{if(!r.ok)throw Error(r.status);return r.arrayBuffer()}).then(b=>new Promise((y,n)=>{const p=A.decodeAudioData(b,y,n);p&&p.catch&&p.catch(()=>{})})).then(b=>{if(CUR===e)VB=b}).catch(()=>{if(CUR===e)VQ=null})}
+function voices(){if(VQ||!A)return VQ;const e=CUR,c=new AbortController();let w;const beat=()=>{clearTimeout(w);w=setTimeout(()=>c.abort(),15000)};beat();return VQ=fetch(e.audio,{signal:c.signal}).then(async r=>{if(!r.ok)throw Error(r.status);const R=r.body.getReader(),a=[];for(;;){const x=await R.read();if(x.done)break;beat();a.push(x.value)}clearTimeout(w);return new Response(new Blob(a)).arrayBuffer()}).then(b=>new Promise((y,n)=>{const p=A.decodeAudioData(b,y,n);p&&p.catch&&p.catch(()=>{})})).then(b=>{if(CUR===e)VB=b}).catch(()=>{if(CUR===e)VQ=null})}
 function hush(){if(vs)try{vs.stop()}catch{}vs=null;V=null;$('cap').innerHTML=''}
 function say(id,late=0){hush();const v=VO[id];V={id,k:v.k,t:late,g:-1,i:-1,a:null};if(!VB||!A||late>v.d)return;const n=vs=A.createBufferSource();n.buffer=VB;let q=n;
  const go=A.createGain();go.gain.value=v.fx==='x'?2.2:v.k==='n'?2.1:1.6;
@@ -402,10 +406,10 @@ function captions(dt){if(!V)return;V.t=V.a!=null&&A.state==='running'?Math.max(V
  if(i!==V.i){$('cap').querySelector('.on')?.classList.remove('on');$('w'+i)?.classList.add('on');V.i=i}}
 
 /* ---------- episodes: a small file each, listed by tools/pack.py ---------- */
-const LIST=[{"id": 1, "title": "Otaq 4", "note": "Mərkəzdə cəmi üç otaq var.", "js": "ep/001-8c027228.js"}],EPISODES=[],LIB={W,H,TAU,g,cl,ss,mix,rnd,R,RR,LG,glow,T,OS,cam,rain,woman,shade,facade,exterior,street,reception,corridor,journal,desk,chat,door4,black,NF,NB,UF,tone,noise,hand,lady,talk,room,portrait,mobile,receiver,runout,rainface,me:()=>me,past:n=>done_(me)[n]||null};
+const LIST=[{"id": 1, "title": "Otaq 4", "note": "Mərkəzdə cəmi üç otaq var.", "js": "ep/001-3efc6234.js"}],EPISODES=[],LIB={W,H,TAU,g,cl,ss,mix,rnd,R,RR,LG,glow,T,OS,cam,rain,woman,shade,facade,exterior,street,reception,corridor,journal,desk,chat,door4,black,NF,NB,UF,tone,noise,hand,lady,talk,room,portrait,mobile,receiver,runout,rainface,me:()=>me,past:n=>done_(me)[n]||null};
 window.EPISODE=(id,e)=>{const D=k=>e.VO[k].d,at=(k,n)=>e.VO[k].w[Math.min(n,e.VO[k].w.length-1)][0];e.id=id;e.build=()=>e.seq=e.story({...LIB,D,at});e.build();EPISODES.push(e)};
-const loading={};
-const loadEpisode=id=>loading[id]=loading[id]||new Promise((y,n)=>{const m=LIST.find(x=>x.id===id),c=document.createElement('script'),bad=()=>{delete loading[id];c.remove();n(Error('episode'))};c.src=m.js;c.onload=()=>{const e=EPISODES.find(e=>e.id===id);e?y(e):bad()};c.onerror=bad;document.head.append(c)});
+const loading={},retry={};
+const loadEpisode=id=>loading[id]=loading[id]||new Promise((y,n)=>{const m=LIST.find(x=>x.id===id),c=document.createElement('script'),bad=()=>{delete loading[id];retry[id]=1;c.remove();n(Error('episode'))};const w=setTimeout(bad,15000);c.src=m.js+(retry[id]?'?r='+Date.now():'');c.onload=()=>{clearTimeout(w);const e=EPISODES.find(e=>e.id===id);e?y(e):bad()};c.onerror=bad;document.head.append(c)});
 const loadAll=()=>Promise.all(LIST.map(x=>loadEpisode(x.id)));
 let CUR=null;
 /* the story is built anew each time, so it can look at past(n): what this player chose in episode n */
@@ -417,34 +421,34 @@ Object.assign(S,{low(){O(1.5,58,1.1,{to:33,a:.03});N(1.2,130,1,.8,{a:.05,to:60})
  keys(){for(let i=0;i<9;i++)N(.05,5200+Math.random()*2500,14,1.1,{at:i*.05+Math.random()*.03})},thunder(){N(3.6,170,.5,1.5,{a:.12,to:50,type:'lowpass'})}});
 
 /* ---------- player ---------- */
-let seq=null,i=0,t=0,ci=0,si=0,paused=false,muted=false,mode='start',pick='',tl=0,idle=0,prev=0,clock=0;
-const show=m=>{mode=m;for(const k of['start','ask','end'])$(k).hidden=k!==m;$('bar').hidden=m==='start';$('pause').hidden=m==='end';$('menu').hidden=m!=='play'&&m!=='ask';if(m!=='play')$('stage').classList.remove('idle')};
+let seq=null,i=0,t=0,ci=0,si=0,paused=false,muted=false,mode='start',pick='',tl=0,idle=0,prev=0,clock=0,unp=-1e9;
+const show=m=>{mode=m;if(m==='ask')unp=performance.now();for(const k of['start','ask','end'])$(k).hidden=k!==m;$('bar').hidden=m==='start';$('pause').hidden=m==='end';$('menu').hidden=m!=='play'&&m!=='ask';if(m!=='play')$('stage').classList.remove('idle')};
 function shot(n){i=n;t=0;lastKeep=1;ci=si=0;const s=seq[i];s.snd=(s.snd||[]).sort((a,b)=>a[0]-b[0]);amb(...s.amb)}
 function play(q){enterGame();hush();seq=q;show('play');shot(0);setP(false)}
 /* the place where the player left: kept on this device, survives closing the game */
-let SEQ={},INTRO,A_,B_,SIG='',late=false,lastKeep=0,leaving=-1e9,unp=-1e9,wl=null;
+let SEQ={},INTRO,A_,B_,SIG='',late=false,lastKeep=0,leaving=-1e9,wl=null;
 const forget=()=>store.set('mh-spot','');
 function keep(){if((mode!=='play'&&mode!=='ask')||!me)return;store.set('mh-spot',JSON.stringify({sig:SIG,who:me,mode,q:seq===INTRO?'i':seq===A_?'a':'b',i,t:+t.toFixed(3),tl:+tl.toFixed(2),pick,late,v:V&&V.t<VO[V.id].d?[V.id,+V.t.toFixed(3)]:null}))}
 function spot(){const s=store.json('mh-spot',null);if(!s||typeof s.sig!=='string'||s.who!==$('who').value||(s.who!==GUEST&&!tokenOf(s.who))||!/^[iab]$/.test(s.q))return null;s.ep=+s.sig.split(':')[0];return LIST.some(x=>x.id===s.ep)?s:null}
-function home(){setP(false);hush();kick=0;amb(.2,3000);show('start');who();sync($('who').value)}
+function home(){picked=false;setP(false);hush();kick=0;amb(.2,3000);show('start');awake(false);$('start').scrollTop=0;who();sync($('who').value);flush()}
 function toMenu(back){if(mode!=='play'&&mode!=='ask')return;keep();home();if(!back&&history.state?.g){leaving=performance.now();history.back()}}
 const enterGame=()=>{if(!history.state?.g)history.pushState({g:1},'')};
 /* the screen must not go dark while the story runs without touches */
-const awake=on=>{if(!navigator.wakeLock)return;if(on)navigator.wakeLock.request('screen').then(x=>{const o=wl;wl=x;o&&o.release()}).catch(()=>{});else if(wl){wl.release();wl=null}};
+let want=false;const awake=on=>{want=on;if(!navigator.wakeLock)return;if(on)navigator.wakeLock.request('screen').then(x=>{if(!want)return x.release();const o=wl;wl=x;o&&o.release()}).catch(()=>{});else if(wl){wl.release();wl=null}};
 function lock(b,on,text){busy=on;for(const k of['who','ep','go','cont','pin','newname'])$(k).disabled=on;if(on)b.textContent=text;else{$('cont').textContent='Davam et';goText()}}
 /* episode and voices must be here before the first frame */
 async function ready(id){const e2=$('err2');try{await useEpisode(id)}catch{e2.textContent='Seriya yüklənmədi. Yenidən cəhd et.';return false}
  if(A&&!VB)await Promise.race([voices(),new Promise(r=>setTimeout(r,20000))]);if(A&&!VB){e2.textContent='Səslər yüklənmədi. Yenidən cəhd et.';return false}return mode==='start'}
-async function goOn(){const s=spot(),b=$('cont');if(!s||busy||performance.now()-leaving<300)return;audio();$('err2').textContent='';lock(b,true,'Səslər yüklənir…');let ok=false;try{ok=await ready(s.ep)}finally{lock(b,false)}if(!ok)return;
+async function goOn(){const s=spot(),b=$('cont');if(!s||busy||performance.now()-leaving<300)return;audio();$('err2').textContent='';lock(b,true,'Səslər yüklənir…');let ok=false;me=s.who;try{ok=await ready(s.ep)}finally{lock(b,false)}if(!ok)return;
  me=s.who;token=tokenOf(me)||'';pick=s.pick;late=!!s.late;hush();enterGame();seq=SEQ[s.q];
  /* the episode was edited since: go on from the beginning of the same shot */
  const same=s.sig===SIG&&s.i<seq.length;shot(Math.min(s.i,seq.length-1));t=same?s.t:0;const q=seq[i];if(same){while(si<q.snd.length&&q.snd[si][0]<=t)si++;while(q.vo&&ci<q.vo.length&&q.vo[ci][0]<=t)ci++}
- if(s.mode==='ask'&&seq===INTRO){tl=s.tl;hb=0;i=seq.length-1;t=seq[i].d;show('ask');$('ask').focus({preventScroll:true})}else show('play');if(same&&s.v&&VO[s.v[0]])say(s.v[0],s.v[1]);setP(false)}
-function setP(p){const g=mode==='play'||mode==='ask';if(!p&&g&&document.hidden)p=true;if(paused&&!p)unp=performance.now();paused=p;$('hold').hidden=!p||!g;$('stage').classList.toggle('held',mode==='ask');if(p)$('stage').classList.remove('idle');$('pi').setAttribute('d',p?'M8 5l11 7-11 7z':'M8 5v14M16 5v14');if(A)p?A.suspend():A.resume();awake(!p&&g)}
+ if(s.mode==='ask'&&seq===INTRO){tl=Math.max(s.tl,5);hb=0;i=seq.length-1;t=seq[i].d;show('ask');$('ask').focus({preventScroll:true})}else show('play');if(same&&s.v&&VO[s.v[0]])say(s.v[0],s.v[1]);setP(false)}
+function setP(p){const g=mode==='play'||mode==='ask';if(!p&&g&&document.hidden)p=true;if(paused&&!p)unp=performance.now();paused=p;$('hold').hidden=!p||!g;$('stage').classList.toggle('held',mode==='ask');if(p)$('stage').classList.remove('idle');$('pi').setAttribute('d',p?'M8 5l11 7-11 7z':'M8 5v14M16 5v14');if(A)(p?A.suspend():A.resume()).catch(()=>{});awake(!p&&g)}
 function choose(k,timeout){if(mode!=='ask'||paused||(!timeout&&performance.now()-unp<400))return;pick=k;late=!!timeout;saved=null;
  if(token&&!timeout&&!done_(me)[EP]){if(!pend().some(v=>v.who===me&&v.ep===EP))setPend([...pend(),{who:me,ep:EP,k,tok:token}]);setDone(me,{[EP]:k})}else if(!token&&me===GUEST&&!timeout)setDone(me,{[EP]:k});
  if(token)saved=flush();play(k==='a'?A_:B_)}
-function done(){if(seq===INTRO){show('ask');tl=12;hb=0;say(CUR.ask);$('ask').focus({preventScroll:true})}else{forget();hush();show('end');awake(false);amb(.12,900);$('ch').textContent=CUR.ends[pick];$('next').hidden=!LIST.some(x=>x.id>EP);$('other').className=$('next').hidden?'go':'alt';$('end').scrollTop=0;results()}}
+function done(){if(seq===INTRO){show('ask');tl=12;hb=0;say(CUR.ask);$('ask').focus({preventScroll:true})}else{forget();if(!seen_(me).includes(EP))store.set('mh-seen',JSON.stringify({...store.json('mh-seen',{}),[me]:[...seen_(me),EP]}));hush();show('end');awake(false);amb(.12,900);$('ch').textContent=CUR.ends[pick];$('next').hidden=!LIST.some(x=>x.id>EP);$('other').className=$('next').hidden?'go':'alt';$('end').scrollTop=0;results()}}
 function step(dt){clock+=dt;kick=Math.max(0,kick-dt*2.2);captions(dt);
  if(mode==='play'){t+=dt;const s=seq[i];while(si<s.snd.length&&s.snd[si][0]<=t)S[s.snd[si++][1]]();while(s.vo&&ci<s.vo.length&&s.vo[ci][0]<=t){const v=s.vo[ci++];say(v[1],t-v[0])}if(t>=s.d)i+1<seq.length?shot(i+1):done()}
  else if(mode==='ask'){tl-=dt;hb-=dt;if(hb<0){S.heart();hb=mix(.45,1,cl(tl/12))}$('tm').firstChild.style.transform=`scaleX(${cl(tl/12)})`;if(tl<=0)choose(CUR.timeout,true)}else idle+=dt;if(lastKeep){lastKeep=0;keep()}}
@@ -463,23 +467,23 @@ let bad=0;
 /* the next frame is ordered first: one broken frame must never stop the game */
 function loop(n){requestAnimationFrame(loop);const dt=Math.min(.1,(n-prev)/1000);prev=n;
  if(A&&!paused&&!document.hidden&&A.state!=='running'&&n-wk>400){wk=n;A.resume().catch(()=>{})}
- if(!paused)try{step(dt);draw();halo();bad=0}catch(e){console.error(e);C.width=C.width;if(mode==='play'&&++bad>8){bad=0;try{i+1<seq.length?shot(i+1):done()}catch{show('start')}}}
+ if(!paused)try{step(A&&A.state!=='running'&&n-unp<2500?0:dt);draw();halo();bad=0}catch(e){console.error(e);C.width=C.width;if(mode==='play'&&++bad>8){bad=0;try{i+1<seq.length?shot(i+1):done()}catch{show('start')}}}
  if(mode==='play'&&!paused&&n-mv>2600)$('stage').classList.add('idle')}
 new ResizeObserver(()=>{fit();try{draw()}catch{}}).observe(C);fit();
 let picked=false;$('who').onchange=()=>{picked=false;who();sync($('who').value)};$('ep').onchange=()=>{picked=true;epText()};
 async function begin(){const b=$('go');let n=$('who').value;if(busy)return;if(!n){$('err2').textContent='Əvvəlcə adını seç.';return}
- audio();$('err2').textContent='';let ok=false,id=+$('ep').value;const first=n!==GUEST&&!tokenOf(n);lock(b,true,'Yoxlanılır…');try{n=await claim(n);if(n){/* a new phone learns the progress only after the PIN */if(first&&!picked){eps();id=+$('ep').value}b.textContent='Səslər yüklənir…';ok=await ready(id)}}finally{lock(b,false)}
- if(!n)return;store.set('mh-who',n);if(!ok){const m=$('err2').textContent;who(true);$('err2').textContent=m;return}
+ audio();$('err2').textContent='';let ok=false,id=+$('ep').value;const first=n!==GUEST&&!tokenOf(n);lock(b,true,'Yoxlanılır…');try{n=await claim(n);if(n){/* a new phone learns the progress only after the PIN */if(first&&!picked){eps();id=+$('ep').value}b.textContent='Səslər yüklənir…';me=n;ok=await ready(id)}}finally{lock(b,false)}
+ if(!n)return;store.set('mh-who',n);if(first&&spot()){who(true);return}if(!ok){const m=$('err2').textContent;who(true);$('err2').textContent=m;return}
  me=n;late=false;forget();play(INTRO)}
 $('pickme').onsubmit=e=>{e.preventDefault();begin()};
 $('a').onclick=()=>choose('a');$('b').onclick=()=>choose('b');
-$('other').onclick=()=>{pick=pick==='a'?'b':'a';late=false;play(pick==='a'?A_:B_)};$('again').onclick=home;
+$('other').onclick=()=>{pick=pick==='a'?'b':'a';late=false;play(pick==='a'?A_:B_)};$('again').onclick=()=>{const id=EP;home();$('ep').value=id;picked=true;epText()};
 $('next').onclick=()=>{const x=LIST.find(x=>x.id>EP);home();$('ep').value=x.id;picked=true;epText();begin()};
 $('menu').onclick=()=>toMenu();$('cont').onclick=goOn;
 addEventListener('popstate',()=>{leaving=-1e9;if(mode==='end')home();else toMenu(true)});addEventListener('pagehide',()=>{keep();if(mode==='play'||mode==='ask')setP(true);else A?.suspend()});addEventListener('pageshow',e=>{if(e.persisted&&(mode==='start'||mode==='end'))A?.resume()});
-$('pause').onclick=()=>setP(!paused);$('hold').onclick=()=>setP(false);$('mute').onclick=()=>{muted=!muted;$('mute').setAttribute('aria-pressed',muted);$('wav').style.display=muted?'none':'';if(A)out.gain.value=muted?0:.6};
+$('pause').onclick=()=>setP(!paused);$('hold').onclick=()=>setP(false);$('mute').onclick=e=>{if(e.detail)$('mute').blur();muted=!muted;$('mute').setAttribute('aria-pressed',muted);$('wav').style.display=muted?'none':'';if(A)out.gain.value=muted?0:.6};
 {const root=document.documentElement,full=()=>{document.fullscreenElement?document.exitFullscreen():root.requestFullscreen?.().catch(()=>{})};
- if(document.fullscreenEnabled&&matchMedia('(hover:hover) and (pointer:fine)').matches)$('full').hidden=false;$('full').onclick=full;
+ if(document.fullscreenEnabled&&matchMedia('(hover:hover) and (pointer:fine)').matches)$('full').hidden=false;$('full').onclick=e=>{if(e.detail)$('full').blur();full()};
  const wake=()=>{mv=performance.now();$('stage').classList.remove('idle')};addEventListener('pointermove',wake);addEventListener('pointerdown',wake);
  addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||e.repeat||/INPUT|SELECT/.test(e.target.tagName))return;const k=e.code;
   if(k==='Escape')toMenu();else if(k==='KeyF'&&!$('full').hidden)full();else if(k==='KeyM')$('mute').click();else if((mode==='play'||mode==='ask')&&k==='Space'&&!e.target.closest('button')){e.preventDefault();setP(!paused)}

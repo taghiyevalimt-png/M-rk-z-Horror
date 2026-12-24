@@ -44,7 +44,7 @@ const B_=[
 {d:D('b2')+.8,amb:[.42,4200],vo:[[.4,'b2']],draw:t=>rainface(t,{z:1.02,f:{pant:1,talk:talk(),turn:.35,tilt:Math.sin(t*3)*.04}})},
 {d:2.6,amb:[.42,4200],draw:t=>street(t,{s:.8+t*.03,y:724,x:340})},
 {d:D('b3')+1.2,amb:[.25,2500],vo:[[.6,'b3']],draw:t=>chat(t,{time:'23:51',m:[[.5,['Nərmin, telefonum sönmüşdü,','indi açdım.']],[.5+at('b3',5),['Mən evdəyəm.']],[.5+at('b3',7),['Nə olub?']]]}),snd:[[.4,'buzz'],[.4+at('b3',5),'buzz'],[.8+at('b3',5),'low'],...rep(1.6+at('b3',5),9,.7,'heart')]},
-{d:D('b4')+1.7,amb:[.2,1800],vo:[[1.1,'b4']],draw:t=>rainface(t,{z:1.14,f:{down:1.2-1.2*ss(.6,1.1,t),turn:.35*ss(.6,1.1,t),shake:.6,under:t<.9?'120,190,255':null},prop:mobile(505,mix(930,1250,ss(.5,1.1,t)),-.18)}),snd:rep(.2,3,.55,'heart')},
+{d:D('b4')+1.7,amb:[.2,1800],vo:[[1.1,'b4']],draw:t=>rainface(t,{z:1.14,f:{down:1.2-1.2*ss(.6,1.1,t),turn:.35*ss(.6,1.1,t),shake:.6,under:t<.9?'120,190,255':null},prop:mobile(505,mix(930,1480,ss(.5,1.1,t)),-.18)}),snd:rep(.2,3,.55,'heart')},
 {d:5.4,amb:[.2,1600],draw(t){const k=t<1.2?0:t<2.3?1:t<3.3?2:3;if([1.2,2.3,3.3,4.95].some(x=>t>x-.2&&t<x+.05)||t>5.1)return black();
  if(k<3)return street(t+9,{s:[.8,1.15,1.65][k],y:[736,810,900][k],x:[340,346,352][k],f:[1,.8,.6][k]});
  street(t,{s:.01,y:-900,f:.5});const z=(t-3.3);lady(360+noise(t*5,1)*4,690,1.5+z*.35,{t,c:UF,void:1,side:1,l:.62,tilt:.16*ss(.3,1.1,z),rim:'rgba(245,210,150,.55)'});rain(t,150,.34,60)},snd:[[1,'clunk'],[2.1,'clunk'],[3.1,'clunk'],[1.25,'step'],[2.35,'step'],[3.35,'low'],[3.4,'breath'],[4.75,'hit']]},

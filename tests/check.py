@@ -20,7 +20,7 @@ FORBIDDEN = re.compile(r'pasi[ye]*nt|xəstə|musiqi', re.I)
 # Puts the game's private variables on window.__T. A future EPISODES list is used when it exists, else today's single episode.
 HOOK = r"""
 window.__T={
- eps:()=>typeof EPISODES!=='undefined'?EPISODES:[{id:EP,audio:'vo.mp3?v='+VER,VO,seq:SEQ,ask:'n7',vote:['a','b']}],
+ eps:()=>typeof EPISODES!=='undefined'?EPISODES.sort((a,b)=>a.id-b.id):[{id:EP,audio:'vo.mp3?v='+VER,VO,seq:SEQ,ask:'n7',vote:['a','b']}],
  load:async()=>{if(typeof loadAll!=='undefined')await loadAll()},use:async e=>{if(typeof useEpisode!=='undefined')await useEpisode(e.id)},
  S,VER,show,shot,step,draw,captions,hush,say,spot,setSeq(q){seq=q},setMe(n){me=n},setPaused(p){paused=p},setPick(p){pick=p},
  st:()=>({mode,i,t,paused,pick,tl,V:V&&V.id,q:Object.keys(SEQ).find(k=>SEQ[k]===seq)}),TAG,audio,voices};
@@ -36,6 +36,9 @@ PROBE = r"""(()=>{ // catches numbers that canvas swallows silently (NaN) and te
 
 DATA = r"""async e0=>{ // integrity of one episode: voices, words, shots, chain of voices, sound file
  const T=__T,e=T.eps()[e0],F=[],W=[],VO=e.VO,n=x=>typeof x==='number'&&Number.isFinite(x);await T.use(e);
+ for(const k of['rev','title','note','question','ask'])if(typeof e[k]!=='string'||!e[k])F.push(k+' is missing');
+ for(const[k,x,m]of[['title',e.title,40],['note',e.note,90],['question',e.question,60],['choices.a',e.choices?.a,60],['choices.b',e.choices?.b,60],['ends.a',e.ends?.a,90],['ends.b',e.ends?.b,90]])if(typeof x!=='string'||!x)F.push(k+' is missing');else if(x.length>m)F.push(k+` has ${x.length} letters, the limit is ${m}`);
+ if(!/^[ab]$/.test(e.timeout))F.push('timeout must be a or b');for(const q of['i','a','b'])if(!e.seq[q])F.push('sequence '+q+' is missing');
  const say={};let prev=null;
  for(const[id,v]of Object.entries(VO)){const p='voice '+id+': ';
   if(!T.TAG[v.k]&&!(e.chars||{})[v.k]&&v.k!=='n')F.push(p+'speaker "'+v.k+'" has no name in TAG');
@@ -105,7 +108,7 @@ def static_checks():
     if re.search(r'<audio|<video', s): fail('an <audio>/<video> tag: the game has effects and voices only, no music')
     listed = set(re.findall(r"[\w./-]+\.(?:mp3|m4a|ogg|wav|opus)", s)); total = 0
     for d, ds, fs in os.walk(ROOT):
-        ds[:] = [x for x in ds if x not in ('.git', 'android', 'tests', 'proto', 'node_modules')]
+        ds[:] = [x for x in ds if x not in ('.git', 'android', 'tests', 'proto', 'node_modules', 'voice')]
         for f in fs:
             p = os.path.join(d, f); rel = os.path.relpath(p, ROOT); total += os.path.getsize(p)
             if re.search(r'\.(mp3|m4a|ogg|wav|opus)$', f) and rel not in listed and rel != 'vo.mp3' and not re.match(r'(ep|episodes|voice)/', rel): fail(f'sound file {rel} belongs to no episode (music is not allowed)')
@@ -159,6 +162,14 @@ async def main():
             for k in range(n):
                 full = '--all' in sys.argv or n - k <= 3   # the newest three in full, older ones without the slow drawing
                 e = await g.evaluate('k=>{const e=__T.eps()[k];return e.id}', k); tag = f'episode {e}: '
+                await g.evaluate("k=>{const e=__T.eps()[k];window.__txt=[e.title,e.note,e.question,...Object.values(e.choices||{}),...Object.values(e.ends||{}),...Object.values(e.chars||{})].map(String)}", k); [words_ok(tag + 'text', x) for x in await g.evaluate('__txt')]
+                for p in 'ab':   # the story after every earlier choice; the last pass below is "never chose"
+                    await g.evaluate("p=>{__T.setMe('Test');localStorage.setItem('mh-done',JSON.stringify({Test:Object.fromEntries(Array.from({length:500},(_,i)=>[i+1,p]))}))}", p)
+                    try:
+                        d = await g.evaluate(DATA, k); [fail(f'{tag}after choice {p}: {x}') for x in d['F']]
+                        for x in await g.evaluate(WATCH, k): fail(f'{tag}after choice {p}: {x}')
+                    except Exception as x: fail(f'{tag}after choice {p}: ' + str(x).split(chr(10))[0][:200])
+                await g.evaluate("localStorage.removeItem('mh-done')")
                 d = await g.evaluate(DATA, k); [fail(tag + x) for x in d['F']]; [warn(tag + x) for x in d['W']]
                 stage(f"{tag}{d['n']} shots, seconds {d['len']}, sound {d['info']}")
                 broken = any('unknown' in x or 'length is' in x or 'amb must' in x for x in d['F'])

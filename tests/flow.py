@@ -13,7 +13,7 @@ def ok(name,c,info=''):
     print('ok  ' if c else 'FAIL',name,info if not c else '',flush=True)
 class Server:
     """Имитация базы: down, limit, dead — как она ломается"""
-    def __init__(s):s.names={'Test Bir':'1234','Test İki':None,'constructor':'1111'};s.tok={};s.votes={};s.calls=[];s.down=0;s.limit=0;s.code='test-kod';s.lose=None;s.old=0
+    def __init__(s):s.names={'Test Bir':'1234','Test İki':None,'constructor':'1111'};s.tok={};s.votes={};s.calls=[];s.down=0;s.limit=0;s.code='test-kod';s.lose=None;s.old=0;s.slow=None
     async def __call__(s,r):
         f=r.request.url.split('/')[-1];b=json.loads(r.request.post_data or '{}');s.calls.append((f,b))
         cors={'access-control-allow-origin':'*','access-control-allow-headers':'*'}
@@ -22,8 +22,10 @@ class Server:
         if s.down:return await r.fulfill(status=int(s.down),headers=cors,body='{}')
         good=b.get('p_code')==s.code
         if s.limit and f!='save_vote' and f!='my_votes':return await r.fulfill(status=429,headers=cors,body='{}')
+        if s.slow==f:s.slow=None;await asyncio.sleep(1.2)
         o=None
         if f=='team_list':o=[{'name':n,'taken':p is not None} for n,p in s.names.items()] if good else None
+        elif f in('claim_player','register_player') and not good:o={'error':'code'}
         elif f=='claim_player':
             n,p=b['p_player'],b['p_pin']
             if s.names[n] is None:s.names[n]=p
@@ -44,8 +46,12 @@ class Server:
         await r.fulfill(status=200,headers=cors,content_type='application/json',body=json.dumps(o))
 HIDE="v=>{Object.defineProperty(document,'hidden',{value:v,configurable:true});document.dispatchEvent(new Event('visibilitychange'))}"
 import shutil,subprocess,tempfile
+def one():
+    """копия игры только с серией 001: проверки не зависят от того, сколько серий уже вышло"""
+    c=tempfile.mkdtemp()+'/x';shutil.copytree(ROOT,c,ignore=lambda d,f:[x for x in f if x in('.git','android','voice') or x.endswith('.apk') or os.path.basename(d) in('episodes','ep') and not x.startswith('001')])
+    subprocess.run([sys.executable,c+'/tools/pack.py'],check=True,stdout=subprocess.DEVNULL);return c
 def two():
-    d=tempfile.mkdtemp();c=d+'/x';shutil.copytree(ROOT,c,ignore=shutil.ignore_patterns('.git','android','voice','*.apk'));V=json.load(open(c+'/episodes/001/vo.json'));e=c+'/episodes/002';os.makedirs(e)
+    d=tempfile.mkdtemp();c=d+'/x';shutil.copytree(ONE,c);V=json.load(open(c+'/episodes/001/vo.json'));e=c+'/episodes/002';os.makedirs(e)
     ids=['n6','r2','n7','b4','u2','n8'];o=0;V2={};ff=[]
     for k,x in enumerate(ids):
         v=dict(V[x]);ff.append(f"[0]atrim={v['o']}:{v['o']+v['d']},asetpts=PTS-STARTPTS,apad=pad_dur=0.25[p{k}]");v['o']=round(o,3);o+=v['d']+.25;V2[x]=v
@@ -55,9 +61,12 @@ def two():
 VO:@VO@,
 story({at,D,past,talk,door4,portrait,rainface,desk,black}){const w=past(1)==='a';
 return{i:[{d:D('n6')+.9,amb:[.05,300],vo:[[.4,'n6']],draw:door4},{d:D('r2')+.8,amb:[.08,450],vo:[[.4,'r2']],draw:t=>portrait(t,{f:{talk:talk('m')}})},...(w?[{d:2.5,amb:[.05,300],draw:black}]:[])],a:[{d:3.5,amb:[.2,1800],vo:[[.5,'b4']],draw:t=>rainface(t)}],b:[{d:3,amb:[.05,300],vo:[[.4,'u2']],draw:t=>desk(t,{ring:1})},{d:3,amb:[.05,300],vo:[[.4,'n8']],draw:black}]}}});
-""");subprocess.run([sys.executable,c+'/tools/pack.py'],check=True,stdout=subprocess.DEVNULL);return c
+""")
+    e3=c+'/episodes/003';shutil.copytree(e,e3);x=open(e3+'/story.js').read().replace('EPISODE(2,','EPISODE(3,').replace("title:'Qapı'","title:'Pilləkən'");open(e3+'/story.js','w').write(x)
+    subprocess.run([sys.executable,c+'/tools/pack.py'],check=True,stdout=subprocess.DEVNULL);return c
 async def main():
-  global U
+  global U,ONE
+  ONE=one();s1=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Q,directory=ONE));threading.Thread(target=s1.serve_forever,daemon=True).start();U=f'http://127.0.0.1:{s1.server_port}/'
   async with async_playwright() as p:
     b=await p.chromium.launch(args=['--autoplay-policy=no-user-gesture-required'])
     errs=[]
@@ -123,12 +132,46 @@ async def main():
         s2=Server();s2.votes={(f'Uzun Adlı Nəfər {i}',1):'a' for i in range(60)};g=await phone(s2,w,h);await login(g);await start(g);await ask(g);await g.wait_for_timeout(450);await g.click('#b');await finish(g,'b');await g.wait_for_selector('#res:not([hidden])');y=await g.evaluate("()=>{end.scrollTop=0;const a=end.querySelector('h2').getBoundingClientRect().top;again.scrollIntoView();const r=again.getBoundingClientRect();return[a,r.bottom<=innerHeight+1]}");ok(f'60 имён на экране {w}x{h}: всё можно прокрутить',y[0]>=0 and y[1],y);await g.context.close()
     # --- обновление
     s=Server();g=await phone(s);await g.goto(U);await g.fill('#code','mer');await g.route(re.compile(r'version\.txt'),lambda r:r.fulfill(body='20990101000000'));await g.evaluate(HIDE,False);await g.wait_for_timeout(500);ok('обновление не стирает код, который вводят',await g.input_value('#code')=='mer');await g.context.close()
+    # --- вторая проверка 25.12.2026
+    s=Server();g=await phone(s);await login(g);await start(g);await g.evaluate("otaq.at('i',17,5.3)");await g.click('#pause');await g.wait_for_selector('#ask:not([hidden])');await g.evaluate("a.click()");await g.wait_for_timeout(200);ok('касание в миг появления вопроса не голосует',await g.is_visible('#ask') and not s.votes)
+    await g.wait_for_timeout(450);await g.click('#b');await g.wait_for_timeout(300);await finish(g,'b');await g.click('#again');await start(g);await ask(g);await g.wait_for_function("ask.hidden",timeout=16000);await finish(g,'a');await g.wait_for_timeout(300);ok('время вышло при повторе: сказано, что голос B остаётся','B olaraq qalır' in await g.inner_text('#note'),await g.inner_text('#note'));await g.context.close()
+    s=Server();g=await phone(s);await login(g);await start(g);await g.click('#menu');await g.select_option('#who','Test İki');await g.fill('#pin','2222');await start(g);await g.click('#menu')
+    await g.evaluate("localStorage.setItem('mh-pend',JSON.stringify([{who:'Test Bir',ep:7,k:'a',tok:'t0'}]))");await start(g);await ask(g);s.slow='save_vote';await g.evaluate("dispatchEvent(new Event('online'))");await g.wait_for_timeout(150);await g.click('#b');await finish(g,'b');await g.wait_for_timeout(2600)
+    ok('два голоса подряд уходят оба, каждый от своего имени',s.votes=={('Test Bir',7):'a',('Test İki',1):'b'},s.votes);await g.context.close()
+    s=Server();g=await phone(s);await login(g);await start(g);await ask(g);s.votes[('Test Bir',1)]='a';await g.click('#b');await finish(g,'b');await g.wait_for_timeout(600);ok('голос A с другого телефона: сказано, что остаётся A','A olaraq qalır' in await g.inner_text('#note') and await g.evaluate("JSON.parse(localStorage.getItem('mh-done'))['Test Bir'][1]")=='a',await g.inner_text('#note'))
+    s.votes.clear();await g.click('#again');await g.wait_for_timeout(500);await start(g);await ask(g);await g.click('#b');await g.wait_for_timeout(500);ok('голоса в базе обнулили: можно проголосовать снова',s.votes.get(('Test Bir',1))=='b',s.votes)
+    s.code='yeni';await finish(g,'b');await g.wait_for_timeout(500);ok('код сменили во время игры: итоги это объясняют','kodu' in await g.inner_text('#note'),await g.inner_text('#note'));await g.context.close()
+    s=Server();g=await phone(s);await login(g,'Test İki','5555');s.code='yeni';await g.click('#go');await g.wait_for_function("err.textContent");ok('код сменили перед входом: снова экран кода',await g.is_visible('#code') and not await g.is_visible('#who'));await g.context.close()
+    s=Server();g=await phone(s);await login(g,'+');await g.fill('#newname','Yarımçıq');await g.select_option('#who','Test Bir');n0=[];await g.route(re.compile(r'version\.txt'),lambda r:(n0.append(1),r.fulfill(status=404))[1]);await g.evaluate(HIDE,False);await g.wait_for_timeout(300);ok('недописанное имя не мешает обновлению',len(n0)>0);await g.context.close()
+    WL="window.LK=0;Object.defineProperty(navigator,'wakeLock',{value:{request:()=>new Promise(r=>setTimeout(()=>{LK++;let f=0;r({release(){if(!f){f=1;LK--}}})},60))}})"
+    s=Server();g=await phone(s,init=WL);await login(g);await start(g);await g.wait_for_timeout(200);x=await g.evaluate('LK');await g.click('#menu');await g.wait_for_timeout(300);ok('экран не гаснет в игре и может погаснуть в меню',[x,await g.evaluate('LK')]==[1,0],[x,await g.evaluate('LK')]);await g.context.close()
+    s=Server();g=await phone(s);await login(g);await start(g);await ask(g);await g.click('#menu');await g.evaluate("()=>{const x=JSON.parse(localStorage['mh-spot']);x.tl=.3;localStorage['mh-spot']=JSON.stringify(x)}");await g.wait_for_timeout(400);await g.click('#cont');await g.wait_for_timeout(1500);ok('«Davam et» на последней секунде даёт время подумать',await g.is_visible('#ask'));await g.context.close()
+    s=Server();g=await phone(s);await login(g);await start(g);await g.click('#menu');s.tok.clear();await g.reload();await g.wait_for_selector('#pin:not([hidden])');await g.wait_for_selector('#pin',state='visible');await g.fill('#pin','1234');await g.click('#go');await g.wait_for_timeout(700);ok('после нового PIN место в серии не потеряно',await g.is_visible('#cont'));await g.context.close()
+    for w,h in((320,480),(568,320),(667,375)):
+        g=await phone(Server(),w,h);await login(g);await start(g);await ask(g);y=await g.evaluate("()=>{const f=e=>e.getBoundingClientRect();ask.scrollTop=0;const a=f(ask.querySelector('h2')).top;b.scrollIntoView();return[a,f(b).bottom-innerHeight]}");ok(f'выбор на экране {w}x{h} виден целиком',y[0]>=0 and y[1]<=1,y);await g.context.close()
+    hang=[1,1]
+    async def hung(r):
+        if hang:hang.pop();await asyncio.sleep(3);return await r.abort()
+        await r.continue_()
+    g=await phone(Server(),routes={r'/ep/.*\.js':hung},init="const T=setTimeout;window.setTimeout=(f,t,...a)=>T(f,t===15000?700:t,...a)");hang[:]=[1,1];await g.goto(U,wait_until='commit');await g.fill('#code','test-kod');await g.click('#enter');await g.wait_for_selector('#who');await g.select_option('#who','Qonaq');await g.wait_for_timeout(900);await g.click('#go');await g.wait_for_function("err2.textContent");ok('связь зависла: сообщение, а не вечная загрузка',await g.is_enabled('#go'));await start(g);ok('и повтор срабатывает',True);await g.context.close()
+    # --- звук и обновление: то, что ломается незаметно
+    SPY="window.PL=[];const os=AudioBufferSourceNode.prototype.start;AudioBufferSourceNode.prototype.start=function(w,o,d){if(this.buffer&&this.buffer.duration>20)PL.push([o,d]);return os.apply(this,arguments)};window.AN=null;const oc=AudioNode.prototype.connect;AudioNode.prototype.connect=function(n,...a){if(n===this.context.destination){AN=this.context.createAnalyser();oc.call(this,AN)}return oc.call(this,n,...a)};window.LOUD=async ms=>{let m=0;const b=new Float32Array(2048),e=performance.now()+ms;while(performance.now()<e){AN.getFloatTimeDomainData(b);for(const x of b)m=Math.max(m,Math.abs(x));await new Promise(r=>setTimeout(r,30))}return m}"
+    VOI=json.load(open(ROOT+'/episodes/001/vo.json'));g=await phone(Server(),init=SPY);await login(g,'Qonaq');await start(g);await g.evaluate("PL.length=0;otaq.at('i',3,.25)");await g.click('#pause');await g.wait_for_timeout(300);x=await g.evaluate('PL');ok('голос берётся из своего места файла',len(x)==1 and abs(x[0][0]-VOI['r1']['o'])<.2,x)
+    v=await g.evaluate('LOUD(900)');ok('голос слышно',v>.05,v);await g.click('#mute');await g.wait_for_timeout(200);v=await g.evaluate('LOUD(500)');ok('кнопка звука выключает звук',v<.002,v);await g.click('#mute');await g.evaluate("otaq.at('i',9,0)");await g.click('#pause');v=await g.evaluate('LOUD(500)');ok('эффекты слышно',v>.05,v);await g.context.close()
+    s=Server();g=await phone(s);await login(g);await start(g);await ask(g);await g.click('#b');await g.wait_for_timeout(200);await finish(g,'b');ok('в итогах текст своей концовки',(await g.inner_text('#ch')).startswith('B:'));await g.click('#other');await finish(g,'a');ok('и у другой концовки тоже',(await g.inner_text('#ch')).startswith('A:'));await g.context.close()
+    nav=[];g=await phone(Server());g.on('framenavigated',lambda f:nav.append(f.url));await g.route(re.compile(r'version\.txt'),lambda r:r.fulfill(body='20990101000000'));await g.goto(U);await g.wait_for_timeout(1500);
+    for _ in range(3):await g.evaluate(HIDE,False);await g.wait_for_timeout(300)
+    ok('новая версия: одна перезагрузка, не ноль и не бесконечно',sum('?v=2099' in x for x in nav)==1,nav);await g.context.close()
     # --- вторая серия
     keepU=U;c2=two();s2=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Q,directory=c2));threading.Thread(target=s2.serve_forever,daemon=True).start();U=f'http://127.0.0.1:{s2.server_port}/'
     s=Server();g=await phone(s);await login(g);ok('две серии: новичку предлагают первую',await g.input_value('#ep')=='1' and await g.is_visible('#ep'));await start(g);await ask(g);await g.click('#a');await finish(g,'a');await g.wait_for_timeout(400);ok('в конце есть «Növbəti seriya»',await g.is_visible('#next'));await g.screenshot(path='/tmp/next.png')
-    await g.click('#next');await g.wait_for_selector('#menu:not([hidden])');ok('вторая серия началась и помнит выбор первой',await g.evaluate("otaq.len()[0].length")==3,await g.evaluate("otaq.len()"));await g.wait_for_timeout(500);await g.click('#menu');await g.wait_for_timeout(300);ok('меню: продолжить вторую',await g.is_visible('#cont') and await g.input_value('#ep')=='2');await g.screenshot(path='/tmp/menu2.png')
+    await g.click('#next');await g.wait_for_selector('#menu:not([hidden])');ok('из трёх серий началась вторая и помнит выбор первой',await g.evaluate("otaq.len()[0].length")==3 and '1. ' not in await g.evaluate("ep.selectedOptions[0].text") and await g.input_value('#ep')=='2',await g.evaluate("otaq.len()"));await g.wait_for_timeout(500);await g.click('#menu');await g.wait_for_timeout(300);ok('меню: продолжить вторую',await g.is_visible('#cont') and await g.input_value('#ep')=='2');await g.screenshot(path='/tmp/menu2.png')
     await g.select_option('#ep','1');ok('первую можно пересмотреть',not await g.is_visible('#cont') and await g.inner_text('#go')=='Başla');await g.select_option('#ep','2');await g.click('#cont');await g.wait_for_selector('#menu:not([hidden])');await g.evaluate("otaq.at('i',1,.6)");await g.wait_for_timeout(100);ok('новый герой подписан','ƏLİ' in await g.inner_text('#cap'),await g.inner_text('#cap'));await g.context.close()
     g=await phone(s);await login(g);await start(g);await g.click('#menu');await g.wait_for_timeout(300);ok('новый телефон знает прогресс из базы',await g.input_value('#ep')=='2');await g.context.close();ok('голос первой серии записан в первую',s.votes=={('Test Bir',1):'a'},s.votes)
+    g=await phone(s);await login(g);await start(g);x=[await g.evaluate("otaq.len()[0].length")];await g.click('#menu');await g.reload();await g.wait_for_selector('#cont:not([hidden])');await g.wait_for_timeout(400);await g.click('#cont');await g.wait_for_selector('#menu:not([hidden])');x+=[await g.evaluate("otaq.len()[0].length")];await g.click('#menu');await g.reload();await g.wait_for_selector('#cont:not([hidden])');await g.wait_for_timeout(400);await start(g);x+=[await g.evaluate("otaq.len()[0].length")];ok('выбор первой серии помнят и после перезапуска',x==[3,3,3],x)
+    await g.click('#menu');await g.wait_for_timeout(300);await g.select_option('#ep','1');await start(g);await finish(g,'a');await g.click('#again');await g.wait_for_timeout(500);ok('«Əvvəldən başla» оставляет ту же серию',await g.input_value('#ep')=='1');await g.context.close()
+    s=Server();g=await phone(s);await login(g);await start(g);await ask(g);await g.wait_for_function("ask.hidden",timeout=16000);await finish(g,'a');await g.reload();await g.wait_for_selector('#pickme:not([hidden])');await g.wait_for_timeout(400);ok('время вышло: дальше предлагают следующую серию',await g.input_value('#ep')=='2')
+    s.votes[('Test Bir',2)]='a';await g.reload();await g.wait_for_selector('#pickme:not([hidden])');await g.wait_for_timeout(500);ok('вторую посмотрели на другом телефоне: предлагают третью',await g.input_value('#ep')=='3');await g.context.close()
     r=subprocess.run([sys.executable,os.path.join(ROOT,'tests/check.py'),c2],capture_output=True,text=True);ok('полная проверка двух серий',r.returncode==0 or 'version.txt' in r.stdout and r.stdout.count('FAIL')==1,r.stdout[-900:]);U=keepU
     ok('нет ошибок на странице',not errs,errs[:3]);await b.close()
 asyncio.run(main());print(f'\n{N-len(BAD)}/{N}');sys.exit(1 if BAD else 0)
