@@ -1,0 +1,2 @@
+<resources><string name="app">Mərkəz Horror</string><color name="night">#050b0d</color>
+<style name="T" parent="@android:style/Theme.Material.NoActionBar"><item name="android:windowBackground">@color/night</item><item name="android:statusBarColor">@color/night</item><item name="android:navigationBarColor">@color/night</item></style></resources>

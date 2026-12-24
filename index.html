@@ -3,6 +3,8 @@
 <title>Mərkəz Horror</title>
 <meta name="claude:search" content="Azerbaijani interactive horror episode, with voice narration, about one minute long, set at night in a health centre. The viewer watches an animated scene with captions and sound effects, then picks one of two choices and sees a different ending. Dark illustrated style, people drawn with smooth faces that have no features. Interactive story, choose your own adventure, pilot episode.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png">
+<meta name="theme-color" content="#050b0d"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mərkəz Horror"><meta name="apple-mobile-web-app-status-bar-style" content="black">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Golos+Text:wght@400;600;700&display=swap">
 <style>
 :root{color-scheme:dark;--ink:#f3efe2;--lamp:#f2b65a;--red:#d6382c;--night:#050b0d}
@@ -27,9 +29,10 @@ p{margin:0}.s{font-size:14px;color:#b9c4bf}
 label{display:grid;gap:6px;font-weight:600}
 select,input{width:100%;padding:0 14px;background:#12211f;border:1px solid #47605a;font-size:17px}
 #res{display:grid;grid-template-columns:1fr 1fr;gap:10px}#res div{padding:12px;border-radius:10px;border:2px solid;min-height:76px;font-size:16px;overflow-wrap:anywhere}#res b{display:block;font:700 24px Oswald,sans-serif}#res #ra{border-color:var(--red);background:#3a0f0ccc}#res #rb{border-color:#3e8f86;background:#0b2b29cc}
-#err{color:#ffb0a6;min-height:1.4em}
+#err,#err2{color:#ffb0a6;min-height:1.4em;font-size:15px}
 .go{border:0;background:var(--red);font-weight:700;font-size:19px;min-height:56px}
 .alt{border:1px solid #60766f;background:#0b1716}
+#start{background:linear-gradient(#04090b22,#04090bdd 42%,#04090b 75%)}#inst a{color:var(--lamp);font-weight:700;display:inline-block;padding:10px 0}
 #ask{justify-content:center;background:#03080ad4}
 .ch{display:flex;align-items:center;gap:14px;text-align:left;padding:14px 16px;border:2px solid;min-height:84px;font-weight:700;font-size:19px;line-height:1.2}
 .ch span{flex:none;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font:700 25px Oswald,sans-serif}
@@ -47,8 +50,10 @@ select,input{width:100%;padding:0 14px;background:#12211f;border:1px solid #4760
 <h1>Mərkəz<br>Horror</h1><p><b>1-ci seriya: Otaq 4.</b> Mərkəzdə cəmi üç otaq var.</p>
 <form id="gate" style="display:grid;gap:12px"><label>Komandanın kodu<input id="code" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="go" maxlength="60" required></label>
 <p id="err" role="alert"></p><button class="go" id="enter">Daxil ol</button></form>
-<div id="pickme" style="display:grid;gap:12px" hidden><label>Sən kimsən?<select id="who"></select></label>
-<button class="go" id="go">Başla</button></div>
+<form id="pickme" style="display:grid;gap:12px" hidden><label>Sən kimsən?<select id="who"></select></label>
+<label id="pinbox" hidden><span id="pint"></span><input id="pin" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off"></label>
+<p id="err2" role="status"></p><button class="go" id="go">Başla</button></form>
+<p id="inst" hidden></p>
 <p class="s">Səslə izlə, qulaqcıqla daha yaxşıdır. Hekayə uydurmadır, səslər süni intellektlə (ElevenLabs) yaradılıb.</p></section>
 <section class="pan" id="ask" hidden><h2>Nərmin nə etsin?</h2><div id="tm"><i></i></div>
 <button class="ch" id="a"><span>A</span>Telefonu götürsün</button>
@@ -62,9 +67,18 @@ const $=i=>document.getElementById(i),C=$('c'),g=C.getContext('2d'),W=720,H=1280
 const API='https://cgwmfwkfasmwyqivnsqr.supabase.co/rest/v1/rpc/',KEY='sb_publishable_8o5mZ5Ykxin7eZsbDwhRUw_H0Yc94sx',EP=1;
 const store={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v)}catch{}}};
 const rpc=async(fn,body)=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),12000);try{const r=await fetch(API+fn,{method:'POST',signal:c.signal,headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(body)});if(!r.ok)throw Error(r.status);return await r.json()}finally{clearTimeout(t)}};
-let code='';
+let code='',team=[],token='';
+/* each name belongs to whoever set its PIN; this phone keeps a token and is not asked again */
+const tokens=()=>{try{return JSON.parse(store.get('mh-tokens'))||{}}catch{return{}}};
+function who(){const n=$('who').value,p=team.find(x=>x.name===n),need=!!p&&!tokens()[n];$('pinbox').hidden=!need;$('pin').required=need;$('pin').value='';$('err2').textContent='';
+ if(need)$('pint').textContent=p.taken?'PIN kodunu yaz':'Özün üçün 4 rəqəmli PIN yarat və yadda saxla'}
+const WHY={pin:'PIN səhvdir.',locked:'Çox səhv cəhd oldu. 10 dəqiqə sonra yenidən yoxla.',format:'PIN 4 rəqəm olmalıdır.',code:'Komandanın kodu dəyişib. Səhifəni yenilə.',player:'Bu ad siyahıda yoxdur.'};
+async function claim(n){if(n==='Qonaq'){token='';return true}const t=tokens();if(t[n]){token=t[n];return true}
+ let d;try{d=await rpc('claim_player',{p_code:code,p_player:n,p_pin:$('pin').value})}catch{$('err2').textContent='İnternet bağlantısı yoxdur. Yenidən cəhd et.';return false}
+ if(!d.token){$('err2').textContent=WHY[d.error]||'Alınmadı. Yenidən cəhd et.';if(d.error==='pin'){const p=team.find(x=>x.name===n);p.taken=true;$('pint').textContent='PIN kodunu yaz';$('pin').value=''}return false}
+ t[n]=token=d.token;store.set('mh-tokens',JSON.stringify(t));return true}
 async function enter(c,quiet){const b=$('enter');b.disabled=true;b.textContent='Yoxlanılır…';$('err').textContent='';
- try{const names=await rpc('enter_game',{p_code:c});if(!names)throw 0;code=c;store.set('mh-code',c);$('who').replaceChildren(...names.map(n=>new Option(n)));const w=store.get('mh-who');if(names.includes(w))$('who').value=w;$('gate').hidden=true;$('pickme').hidden=false}
+ try{const names=await rpc('team_list',{p_code:c});if(!names)throw 0;code=c;store.set('mh-code',c);team=names;const p=new Option('Adını seç','');p.disabled=true;$('who').replaceChildren(p,...names.map(n=>new Option(n.name)),new Option('Qonaq (səs sayılmır)','Qonaq'));const w=store.get('mh-who');$('who').value=w==='Qonaq'||names.some(n=>n.name===w)?w:'';$('gate').hidden=true;$('pickme').hidden=false;who()}
  catch(e){if(e===0){store.set('mh-code','');if(!quiet)$('err').textContent='Kod səhvdir.'}else $('err').textContent='İnternet bağlantısı yoxdur. Yenidən cəhd et.'}
  b.disabled=false;b.textContent='Daxil ol'}
 $('gate').onsubmit=e=>{e.preventDefault();enter($('code').value.trim().toLowerCase())};
@@ -384,7 +398,7 @@ const show=m=>{mode=m;for(const k of['start','ask','end'])$(k).hidden=k!==m;$('b
 function shot(n){i=n;t=0;ci=si=0;const s=seq[i];s.snd=(s.snd||[]).sort((a,b)=>a[0]-b[0]);amb(...s.amb)}
 function play(q){hush();seq=q;show('play');shot(0);setP(false)}
 function setP(p){paused=p;$('pi').setAttribute('d',p?'M8 5l11 7-11 7z':'M8 5v14M16 5v14');if(A)p?A.suspend():A.resume()}
-function choose(k){if(mode!=='ask')return;pick=k;saved=rpc('save_choice',{p_code:code,p_player:me,p_episode:EP,p_choice:k}).catch(()=>{});play(k==='a'?A_:B_)}
+function choose(k){if(mode!=='ask')return;pick=k;saved=token?rpc('save_vote',{p_code:code,p_token:token,p_episode:EP,p_choice:k}).then(ok=>{if(!ok){const t=tokens();delete t[me];store.set('mh-tokens',JSON.stringify(t))}}).catch(()=>{}):null;play(k==='a'?A_:B_)}
 function done(){if(seq===INTRO){show('ask');tl=12;hb=0;say('n7');$('a').focus({preventScroll:true})}else{hush();show('end');amb(.12,900);results();$('ch').textContent=pick==='a'?'A: Nərmin telefonu götürdü.':'B: Nərmin çölə qaçdı.'}}
 function step(dt){clock+=dt;kick=Math.max(0,kick-dt*2.2);captions(dt);
  if(mode==='play'){t+=dt;const s=seq[i];while(si<s.snd.length&&s.snd[si][0]<=t)S[s.snd[si++][1]]();while(s.vo&&ci<s.vo.length&&s.vo[ci][0]<=t){const v=s.vo[ci++];say(v[1],t-v[0])}if(t>=s.d)i+1<seq.length?shot(i+1):done()}
@@ -400,11 +414,17 @@ function draw(){const s=Math.max(C.width/W,C.height/H);g.setTransform(s,0,0,s,(C
  const p=g.createPattern(gr,'repeat');g.save();g.translate(-rnd(Math.floor(clock*18))*160,-rnd(Math.floor(clock*18)+7)*160);g.fillStyle=p;g.fillRect(0,0,W+160,H+160);g.restore()}
 function loop(n){const dt=Math.min(.1,(n-prev)/1000);prev=n;if(!paused){step(dt);draw()}requestAnimationFrame(loop)}
 new ResizeObserver(()=>{fit();draw()}).observe(C);fit();
-$('go').onclick=async()=>{me=$('who').value;store.set('mh-who',me);audio();const b=$('go');b.disabled=true;b.textContent='Səslər yüklənir…';await Promise.race([voices(),new Promise(r=>setTimeout(r,9000))]);b.disabled=false;b.textContent='Başla';play(INTRO)};
+$('who').onchange=who;
+$('pickme').onsubmit=async e=>{e.preventDefault();const n=$('who').value,b=$('go');if(!n){$('err2').textContent='Əvvəlcə adını seç.';return}
+ audio();b.disabled=true;b.textContent='Yoxlanılır…';if(await claim(n)){me=n;store.set('mh-who',n);b.textContent='Səslər yüklənir…';await Promise.race([voices(),new Promise(r=>setTimeout(r,9000))]);who();play(INTRO)}
+ b.disabled=false;b.textContent='Başla'};
 $('a').onclick=()=>choose('a');$('b').onclick=()=>choose('b');
-$('other').onclick=()=>{pick=pick==='a'?'b':'a';play(pick==='a'?A_:B_)};$('again').onclick=()=>{hush();amb(.2,3000);show('start')};
+$('other').onclick=()=>{pick=pick==='a'?'b':'a';play(pick==='a'?A_:B_)};$('again').onclick=()=>{hush();amb(.2,3000);who();show('start')};
 $('pause').onclick=()=>setP(!paused);$('mute').onclick=()=>{muted=!muted;$('wav').style.display=muted?'none':'';if(A)out.gain.value=muted?0:.6};
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&mode!=='start'&&mode!=='end')setP(true)});
+/* install hint: hidden inside the installed app */
+{const ua=navigator.userAgent,app=/MerkezHorrorApp/.test(ua)||navigator.standalone||matchMedia('(display-mode:standalone)').matches,ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1);
+ if(!app&&(ios||/Android/.test(ua))){const p=$('inst');p.hidden=false;if(ios)p.textContent='iPhone-a quraşdır: Safari-də «Paylaş» düyməsinə bas, sonra «Ana ekrana əlavə et» seç.';else{const a=document.createElement('a');a.href='merkez-horror.apk';a.textContent='Android tətbiqini yüklə';p.append(a)}}}
 window.otaq={who(n){me=n},at(q,n,x){seq={i:INTRO,a:A_,b:B_}[q];show('play');hush();shot(n);kick=0;step(x);kick=0;paused=true;captions(0);draw()},len:()=>[INTRO,A_,B_].map(q=>q.map(s=>+s.d.toFixed(1))),VO,vb:()=>VB&&VB.duration};
 requestAnimationFrame(loop);
 }</script></body></html>
