@@ -8,3 +8,5 @@ pass.txt
 __pycache__/
 voice/
 .private-words
+tools/node_modules
+tools/package-lock.json

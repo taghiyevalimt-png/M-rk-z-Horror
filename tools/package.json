@@ -1,0 +1,1 @@
+{"private":true,"description":"сборка для старых телефонов: npm install --prefix tools","dependencies":{"typescript":"5.9.3","core-js-builder":"3.45.1","terser":"5.43.1"}}

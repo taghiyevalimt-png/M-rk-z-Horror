@@ -1,17 +1,32 @@
 <!DOCTYPE html>
 <html lang="az"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
 <title>Mərkəz Horror</title>
 <meta name="claude:search" content="Azerbaijani interactive horror episode, with voice narration, about one minute long, set at night in a health centre. The viewer watches an animated scene with captions and sound effects, then picks one of two choices and sees a different ending. Dark illustrated style, people drawn with smooth faces that have no features. Interactive story, choose your own adventure, pilot episode.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png">
 <meta name="theme-color" content="#050b0d"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mərkəz Horror"><meta name="apple-mobile-web-app-status-bar-style" content="black">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Golos+Text:wght@400;600;700&display=swap">
 <style>
+@font-face{font-family:"Oswald";font-weight:700;font-display:swap;src:url(fonts/oswald-latin-700.woff2) format('woff2'),url(fonts/oswald-latin-700.woff) format('woff');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Oswald";font-weight:700;font-display:swap;src:url(fonts/oswald-latin-ext-700.woff2) format('woff2'),url(fonts/oswald-latin-ext-700.woff) format('woff');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Golos Text";font-weight:400;font-display:swap;src:url(fonts/golos-text-latin-400.woff2) format('woff2'),url(fonts/golos-text-latin-400.woff) format('woff');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Golos Text";font-weight:600;font-display:swap;src:url(fonts/golos-text-latin-600.woff2) format('woff2'),url(fonts/golos-text-latin-600.woff) format('woff');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Golos Text";font-weight:700;font-display:swap;src:url(fonts/golos-text-latin-700.woff2) format('woff2'),url(fonts/golos-text-latin-700.woff) format('woff');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Golos Text";font-weight:400;font-display:swap;src:url(fonts/golos-text-latin-ext-400.woff2) format('woff2'),url(fonts/golos-text-latin-ext-400.woff) format('woff');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Golos Text";font-weight:600;font-display:swap;src:url(fonts/golos-text-latin-ext-600.woff2) format('woff2'),url(fonts/golos-text-latin-ext-600.woff) format('woff');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Golos Text";font-weight:700;font-display:swap;src:url(fonts/golos-text-latin-ext-700.woff2) format('woff2'),url(fonts/golos-text-latin-ext-700.woff) format('woff');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Golos Text";font-weight:400;font-display:swap;src:url(fonts/golos-text-cyrillic-400.woff2) format('woff2'),url(fonts/golos-text-cyrillic-400.woff) format('woff');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:"Golos Text";font-weight:600;font-display:swap;src:url(fonts/golos-text-cyrillic-600.woff2) format('woff2'),url(fonts/golos-text-cyrillic-600.woff) format('woff');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:"Golos Text";font-weight:700;font-display:swap;src:url(fonts/golos-text-cyrillic-700.woff2) format('woff2'),url(fonts/golos-text-cyrillic-700.woff) format('woff');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
 :root{color-scheme:dark;--ink:#f3efe2;--lamp:#f2b65a;--red:#d6382c;--night:#050b0d}
 *{box-sizing:border-box;min-width:0}
-html,body{height:100%}
+html,body{height:100%;overscroll-behavior:none}
+@supports(-webkit-touch-callout:none){html{-webkit-text-size-adjust:100%}}
+/* iPhone: no zoom on a double tap, no text selection or menu on a long press */
+*{touch-action:manipulation}#stage{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}input{-webkit-user-select:text;user-select:text}
 body{margin:0;background:var(--night);color:var(--ink);font:17px/1.45 "Golos Text",system-ui,sans-serif;overflow:hidden}
-#stage{position:relative;height:100vh;height:100dvh;--w:min(100vw,calc(100vh*.62));overflow:hidden;background:#04090b}
+/* browsers without dvh: 100% is the visible part, 100vh would hide the lowest buttons under the browser's bar */
+#stage{position:relative;height:100%;height:100dvh;--w:min(100vw,calc(100vh*.62));overflow:hidden;background:#04090b}
 @supports(height:100dvh){#stage{--w:min(100vw,calc(100dvh*.62))}}
 canvas{position:absolute;display:block}
 #c{top:0;left:calc(50% - var(--w)/2);width:var(--w);height:100%}
@@ -64,6 +79,52 @@ select,input{width:100%;padding:0 14px;background:#12211f;border:1px solid #4760
 #key kbd{font:600 13px "Golos Text",sans-serif;border:1px solid #5c716a;border-radius:5px;padding:1px 7px;margin-right:4px;color:var(--ink)}
 .idle{cursor:none}#bar,#key,#menu{transition:opacity .4s}.idle #bar,.idle #key,.idle #menu{opacity:0}}
 #tm{height:6px;border-radius:3px;background:#ffffff2b;overflow:hidden}#tm i{display:block;height:100%;background:var(--lamp);transform-origin:left}
+/* ---------- old phones only (Android 5-9 without updates, iOS 10-14). Newer browsers skip every block below. Order matters. ---------- */
+/* no dvh (Chrome <108, iOS <15.4): 100vh is taller than the visible part there, 100% is not */
+@supports not (height:100dvh){#stage{height:100%}}
+/* no min()/clamp() (Chrome <79, iOS <13.4) */
+@supports not (width:clamp(1px,2px,3px)){
+#stage{--w:100vw}#cap{font-size:4vh}h1{font:700 9.6vh/1.02 Oswald,Impact,sans-serif}
+@media(max-height:600px){#cap{font-size:24px}}@media(min-height:850px){#cap{font-size:34px}}
+@media(max-height:520px){h1{font-size:50px}}@media(min-height:875px){h1{font-size:84px}}
+@media(min-aspect-ratio:31/50){#stage{--w:62vh}}
+@media(max-height:480px) and (orientation:landscape){#start,#ask,#end{width:440px;max-width:100vw}}
+@media(min-width:1100px) and (min-aspect-ratio:3/2){#start,#end{width:auto;max-width:none;padding:32px 3.2vw}#start h1{font-size:5.4vw}#ask{width:auto;max-width:none}#ask .ch{margin:0 2.6vw;min-height:300px;font-size:24px}}}
+/* no inset, and with it no gap in flex boxes and no grid or flex inside buttons that can be relied on (Chrome <87, iOS <14.5) */
+@supports not (inset:0){
+#glow{top:0;left:0;width:100%;height:100%;-webkit-filter:blur(46px) brightness(.62) saturate(1.25);filter:blur(46px) brightness(.62) saturate(1.25)}
+@media(max-aspect-ratio:31/50){#glow{display:none}}
+#cap,.pan{margin-left:auto;margin-right:auto}
+#cap{top:auto;right:0;bottom:12%;left:0}#cap small{display:table;width:auto}
+#hold,.pan{top:0;right:0;bottom:0;left:0}
+.pan{-webkit-overflow-scrolling:touch;gap:0}.pan>*+*{margin-top:12px}#end>*{margin-bottom:0}
+form:not([hidden]){display:block!important}form>*+*{margin-top:12px}form>button{display:block;width:100%}
+label{display:block}label input,label select{display:block;margin-top:6px}
+input,select{-webkit-appearance:none;appearance:none}
+select{padding-right:34px;background:#12211f url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23f3efe2' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 14px center;background-size:12px 8px}
+#bar{gap:0}#bar button{display:block;margin-left:8px;padding:0;text-align:center}#bar button[hidden]{display:none}
+#bar svg,#menu svg{display:inline-block;vertical-align:middle}#menu{display:block}#menu svg{margin-right:6px}
+#hold{display:block;-webkit-flex-direction:row;flex-direction:row;-webkit-align-items:stretch;align-items:stretch;height:100%;padding:0;text-align:center}#hold svg{display:block;margin:0 auto 14px;box-sizing:border-box}#hold small{display:block;margin-top:14px}
+.ch{display:block;position:relative;padding:14px 16px 14px 76px}
+.ch span{display:block;position:absolute;left:16px;top:50%;margin-top:-23px;line-height:46px;text-align:center}
+#res{grid-gap:10px}#res div{overflow-wrap:break-word;word-wrap:break-word;word-break:break-word}
+@media(min-width:1100px) and (min-aspect-ratio:3/2){#start,#end{margin:0;right:50%;right:calc(50% + var(--w)/2)}#start>:first-child,#end>:first-child{margin-top:auto}#start>:last-child,#end>:last-child{margin-bottom:auto}
+#ask{margin:0;grid-gap:18px 0}#ask>*{margin-top:0}#ask #tm{margin:0 48px}#ask .ch{margin-top:0;padding:14px 16px}.ch span{position:static;margin:0 auto 14px;line-height:84px}}}
+/* no grid (Chrome <57, iOS <10.3) */
+@supports not (display:grid){#res{display:-webkit-flex;display:flex}#res div{-webkit-flex:1 1 0%;flex:1 1 0%}#res div+div{margin-left:10px}}
+/* no #rrggbbaa colours (Chrome <62) */
+@supports not (color:#0009){
+#hold{background:rgba(3,8,10,.61)}#stage.held #hold{background:rgba(3,8,10,.97)}#bar button,#menu{background:rgba(0,0,0,.6)}
+.pan{background:linear-gradient(rgba(0,0,0,0) 25%,rgba(4,9,11,.85) 62%,#04090b)}
+#start{background:linear-gradient(rgba(4,9,11,.13),rgba(4,9,11,.87) 42%,#04090b 75%)}#ask{background:rgba(3,8,10,.83)}
+#res #ra{background:rgba(58,15,12,.8)}#res #rb{background:rgba(11,43,41,.8)}#tm{background:rgba(255,255,255,.17)}}
+/* no variables (Chrome <49) */
+@supports not (--a:0){
+body{background:#050b0d;color:#f3efe2}#c{left:0;width:100%}
+#cap,.pan{width:100%}#hold svg,.go,#cap small{background:#d6382c}#cap small.r{background:#8b6a45}#cap small.u{background:#7d3044}
+#a{border-color:#d6382c}#a span{background:#d6382c}#res #ra{border-color:#d6382c}#tm i{background:#f2b65a}#inst a{color:#f2b65a}
+@media(min-aspect-ratio:31/50){#c{left:50%;left:calc(50% - 31vh);width:62vh}#cap,.pan{width:62vh}}
+@media(max-height:480px) and (orientation:landscape){#start,#ask,#end{width:440px;max-width:100%}}}
 </style></head><body>
 <main id="stage">
 <canvas id="glow" width="64" height="36" aria-hidden="true"></canvas>
@@ -95,13 +156,17 @@ select,input{width:100%;padding:0 14px;background:#12211f;border:1px solid #4760
 <button class="go" id="next" hidden>Növbəti seriya</button><button class="go" id="other">Digər seçimə bax</button><button class="alt" id="again">Əvvəldən başla</button></section>
 </main>
 <script>
-/* separate and old-fashioned on purpose: it must work even when the game below cannot start */
-(function(){function sick(){if(window.otaq)return;var e=document.getElementById('err');if(e)e.textContent='Oyun açılmadı. Brauzeri (Android-də System WebView və Chrome-u) yenilə, sonra səhifəni yenidən aç.';
-var last='';function look(){var x=new XMLHttpRequest();x.open('GET','version.txt?t='+(+new Date()));x.onload=function(){var v=(x.responseText||'').replace(/\s/g,'');if(x.status===200&&last&&v!==last)location.reload();last=last||v};x.send()}
+/* separate and old-fashioned on purpose: it must work even when the game below cannot start.
+   Phones whose browser is too old for the main code get the same game translated by tools/old.js */
+var OLDJS='old/game-058a2299.js';
+function oldGame(){if(window.otaq)return;var e=document.getElementById('err'),last='';
+function sick(){if(window.otaq)return;if(e)e.textContent='Oyun açılmadı. İnterneti yoxla və səhifəni yenidən aç. Kömək etməsə, brauzeri (Android-də System WebView və Chrome-u) yenilə.';
+function look(){var x=new XMLHttpRequest();x.open('GET','version.txt?t='+(+new Date()));x.onload=function(){var v=(x.responseText||'').replace(/\s/g,'');if(x.status===200&&last&&v!==last)location.reload();last=last||v};x.send()}
 look();document.addEventListener('visibilitychange',function(){if(!document.hidden)look()});setInterval(look,60000)}
-window.addEventListener('load',function(){setTimeout(sick,2500)})})();
+window.OLD=1;var c=document.createElement('script');c.src=OLDJS;c.onload=function(){setTimeout(sick,1500)};c.onerror=sick;document.body.appendChild(c)}
 </script>
 <script>{
+if(!window.OLD&&!(window.ResizeObserver&&window.AbortController&&Element.prototype.replaceChildren&&Object.fromEntries))throw Error('old browser: the translated copy starts instead');
 if(!Array.prototype.findLastIndex)Object.defineProperty(Array.prototype,'findLastIndex',{configurable:true,writable:true,value(f){for(let i=this.length-1;i>=0;i--)if(f(this[i],i,this))return i;return -1}});
 if(!CanvasRenderingContext2D.prototype.roundRect)CanvasRenderingContext2D.prototype.roundRect=function(x,y,w,h,r){const m=Math.min(Math.abs(w),Math.abs(h))/2,[a,b,c,d]=(Array.isArray(r)?r:[r,r,r,r]).map(v=>Math.min(v,m));this.moveTo(x+a,y);this.arcTo(x+w,y,x+w,y+h,b);this.arcTo(x+w,y+h,x,y+h,c);this.arcTo(x,y+h,x,y,d);this.arcTo(x,y,x+w,y,a);this.closePath()};
 const $=i=>document.getElementById(i),C=$('c'),g=C.getContext('2d'),W=720,H=1280,TAU=Math.PI*2;
@@ -110,11 +175,12 @@ const API='https://cgwmfwkfasmwyqivnsqr.supabase.co/rest/v1/rpc/',KEY='sb_publis
 const mem={},store={get(k){if(k in mem)return mem[k];try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v);delete mem[k]}catch{mem[k]=v}},json(k,d){try{return JSON.parse(this.get(k))||d}catch{return d}}};
 const rpc=async(fn,body)=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),12000);try{const r=await fetch(API+fn,{method:'POST',signal:c.signal,headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(body)});if(!r.ok)throw Error(r.status);return await r.json()}finally{clearTimeout(t)}};
 /* new episodes reach every installed app by themselves: when the game opens or comes back to the screen it compares versions */
-const VER='20261224231143';let busy=false;
+const VER='20261225120024';let busy=false;
 async function fresh(){const no=()=>mode!=='start'||busy||$('pin').value||$('newname').value||(!$('gate').hidden&&document.activeElement===$('code'));if(no())return;try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();
- /* the hosting may serve an old page for about 10 minutes after a new version: try again later, never in a loop */
+ /* the hosting may serve an old page or an old version.txt for about 10 minutes, and its servers may disagree:
+    only a later version counts (publish.sh and rollback.sh always give a later one), each is tried once in 11 minutes */
  let tried=[];try{tried=(sessionStorage.getItem('mh-try')||'').split('|')}catch{return}
- if(!/^[0-9a-z]{4,20}$/.test(v)||v===VER||(tried[0]===v&&Date.now()-tried[1]<660000)||no())return;sessionStorage.setItem('mh-try',v+'|'+Date.now());location.replace('./?v='+v)}catch{}}
+ if(!/^[0-9a-z]{4,20}$/.test(v)||v.length!==VER.length||v<=VER||(v<=tried[0]&&Date.now()-tried[1]<660000)||no())return;sessionStorage.setItem('mh-try',v+'|'+Date.now());location.replace('./?v='+v)}catch{}}
 const NEW='+',GUEST='Qonaq',CONN='İnternet bağlantısı yoxdur. Yenidən cəhd et.';let code='',team=[],token='';
 const oops=e=>e&&e.message==='429'?'Çox səhv cəhd oldu. 15 dəqiqə sonra yenidən yoxla.':/^\d+$/.test(e&&e.message)?'Server müvəqqəti işləmir. Bir az sonra yenidən yoxla.':CONN;
 /* each name belongs to whoever set its PIN; this phone keeps a token and is not asked again */
@@ -137,20 +203,23 @@ addEventListener('online',()=>flush());
 /* episodes on the start screen: the unfinished one, else the first not seen, else the newest */
 function eps(keepPick){const n=$('who').value,d=done_(n),sn=seen_(n),s=spot(),old=+$('ep').value,was=x=>d[x.id]||sn.includes(x.id),un=LIST.find(x=>!was(x));
  $('ep').replaceChildren(...LIST.map(x=>new Option(x.id+'. '+x.title+(was(x)?' ✓':''),x.id)));$('ep').value=keepPick&&old?old:s?s.ep:(un||LIST[LIST.length-1]).id;$('epbox').hidden=LIST.length<2;epText()}
-function epText(){const x=LIST.find(x=>x.id===+$('ep').value);$('ept').firstChild.textContent=x.id+'-ci seriya: '+x.title+'.';$('ept').lastChild.textContent=' '+x.note;goText()}
+/* 1-ci, 3-cü, 6-cı, 9-cu, 10-cu: the ending follows the last spoken numeral */
+const nth=n=>n+'-'+(n%10?['','ci','ci','cü','cü','ci','cı','ci','ci','cu'][n%10]:n%100?['','cu','ci','cu','cı','ci','cı','ci','ci','cı'][n%100/10]:'cü');
+function epText(){const x=LIST.find(x=>x.id===+$('ep').value);$('ept').firstChild.textContent=nth(x.id)+' seriya: '+x.title+'.';$('ept').lastChild.textContent=' '+x.note;goText()}
 function goText(){const c=spot(),here=c&&c.ep===+$('ep').value;$('cont').hidden=!here;$('go').textContent=here?'Əvvəldən başla':'Başla';$('go').className=here?'alt':'go'}
 function who(quiet){eps(quiet===true);const n=$('who').value,fresh=n===NEW,p=team.find(x=>x.name===n),need=fresh||!!p&&!tokenOf(n);$('newbox').hidden=!fresh;if(!fresh)$('newname').value='';$('newname').required=fresh;$('pinbox').hidden=!need;$('pin').required=need;$('pin').value='';if(quiet!==true)$('err2').textContent='';
  if(need)$('pint').textContent=p&&p.taken?'PIN kodunu yaz':'Özün üçün 4 rəqəmli PIN yarat və yadda saxla'}
-const WHY={pin:'PIN səhvdir.',locked:'Çox səhv cəhd oldu. 10 dəqiqə sonra yenidən yoxla.',format:'PIN 4 rəqəmdən ibarət olmalıdır.',code:'Komandanın kodu dəyişib. Səhifəni yenilə.',player:'Bu ad siyahıda yoxdur.',name:'Ad 2–16 işarədən ibarət olmalı və hərflə başlamalıdır.',exists:'Bu ad artıq var. Sənindirsə, PIN kodunu yaz. Deyilsə, başqa ad seç.',full:'Siyahı doludur.'};
+const WHY={pin:'PIN səhvdir.',locked:'Çox səhv cəhd oldu. 10 dəqiqə sonra yenidən yoxla.',gone:'Bu ad əvvəllər istifadə olunub. Başqa ad yaz.',format:'PIN 4 rəqəmdən ibarət olmalıdır.',code:'Komandanın kodu dəyişib. Səhifəni yenilə.',player:'Bu ad siyahıda yoxdur.',name:'Ad 2–16 işarədən ibarət olmalı və hərflə başlamalıdır.',exists:'Bu ad artıq var. Sənindirsə, PIN kodunu yaz. Deyilsə, başqa ad seç.',full:'Siyahı doludur.'};
 const flat=n=>n.replace(/[İIı]/g,'i').toLowerCase().replace(/[ .'-]/g,'');
 async function claim(n){if(n===GUEST){token='';return n}const fresh=n===NEW;if(tokenOf(n)){token=tokenOf(n);return n}
- let d;const say=x=>{$('err2').textContent=x};try{d=fresh?await rpc('register_player',{p_code:code,p_name:$('newname').value,p_pin:$('pin').value}):await rpc('claim_player',{p_code:code,p_player:n,p_pin:$('pin').value})}catch(e){say(oops(e));return false}
+ $('newname').value=$('newname').value.replace(/[’‘ʼ`´]/g,"'");let d;const say=x=>{$('err2').textContent=x};try{d=fresh?await rpc('register_player',{p_code:code,p_name:$('newname').value,p_pin:$('pin').value}):await rpc('claim_player',{p_code:code,p_player:n,p_pin:$('pin').value})}catch(e){say(oops(e));return false}
  if(!d||!d.token){const why=d&&d.error;
   if(why==='code'){code='';store.set('mh-code','');$('code').value=$('pin').value='';$('pickme').hidden=true;$('gate').hidden=false;$('err').textContent='Komandanın kodu dəyişib. Yeni kodu yaz.';return false}
   /* the name is taken, or our own earlier answer was lost on the way: show it in the list and ask for its PIN */
-  if(why==='exists'){const w=flat($('newname').value);try{const l=await rpc('team_list',{p_code:code});if(l)names(l)}catch{}const p=team.find(x=>flat(x.name)===w);if(p){$('who').value=p.name;who()}}
+  let why2=why;if(why==='player'){try{const l=await rpc('team_list',{p_code:code});if(l){names(l);who()}}catch{}}
+  if(why==='exists'){const w=flat($('newname').value);try{const l=await rpc('team_list',{p_code:code});if(l){names(l);$('who').value=NEW;why2='gone'}}catch{}const p=team.find(x=>flat(x.name)===w);if(p){why2=why;$('who').value=p.name;who()}}
   if(why==='pin'){const p=team.find(x=>x.name===n);if(p&&!p.taken){p.taken=true;who();say('Bu adı artıq başqası götürüb. Sənindirsə, PIN kodunu yaz.');return false}$('pin').value=''}
-  say(own(WHY,why)||'Alınmadı. Yenidən cəhd et.');return false}
+  say(own(WHY,why2)||'Alınmadı. Yenidən cəhd et.');return false}
  if(fresh){n=d.name;names([...team,{name:n,taken:true}]);$('newname').value='';$('who').value=n}
  setToken(n,d.token);token=d.token;flush();await Promise.race([sync(n),new Promise(r=>setTimeout(r,2500))]);return n}
 function names(l){team=l;store.set('mh-team',JSON.stringify(l));const p=new Option('Adını seç',''),cur=$('who').value;p.disabled=true;$('who').replaceChildren(p,...l.map(n=>new Option(n.name,n.name)),new Option('+ Yeni ad əlavə et',NEW),new Option('Qonaq (səsi sayılmır)',GUEST));$('who').value=l.some(n=>n.name===cur)?cur:''}
@@ -160,13 +229,13 @@ async function enter(c,quiet){const b=$('enter');b.disabled=true;b.textContent='
   code=c;store.set('mh-code',c);names(l);const w=store.get('mh-who');$('who').value=w===GUEST||l.some(n=>n.name===w)?w:'';$('gate').hidden=true;$('pickme').hidden=false;who();if(w&&!$('who').value)note='Adın siyahıda yoxdur. Yenidən seç.';$('err2').textContent=note;flush();if($('who').value)sync($('who').value)}
  catch(e){$('err').textContent=e===0?quiet?'Komandanın kodu dəyişib. Yeni kodu yaz.':'Kod səhvdir.':oops(e)}
  b.disabled=false;b.textContent='Daxil ol'}
-$('gate').onsubmit=e=>{e.preventDefault();enter($('code').value.trim().toLowerCase().replace(/ə/g,'e'))};
+$('gate').onsubmit=e=>{e.preventDefault();enter($('code').value.trim().replace(/[İIı]/g,'i').toLowerCase().replace(/ə/g,'e'))};
 let saved=null;
 /* the first choice counts for ever, a replay does not change it */
 async function results(){const box=$('res'),n=$('note'),ep=EP,first=token?done_(me)[ep]:'';box.hidden=true;const tell=x=>{n.textContent=x;n.hidden=!x};
  tell(late&&!first?'Vaxt bitdi, səs verilmədi. Yenidən baxıb seçə bilərsən.':first&&first!==pick?'Sənin səsin '+first.toUpperCase()+' olaraq qalır: ilk seçim sayılır.':'');
  try{await saved;if(token&&!late){await sync(me);const f=done_(me)[ep];if(mode==='end'&&EP===ep&&f&&f!==pick)tell('Sənin səsin '+f.toUpperCase()+' olaraq qalır: ilk seçim sayılır.')}const d=await rpc('episode_results',{p_code:code,p_episode:ep});if(mode!=='end'||EP!==ep)return;if(d){for(const k of['a','b'])$('r'+k).lastElementChild.textContent=d[k].join(', ')||'Hələ heç kim';box.hidden=false}else tell('Komandanın kodu dəyişib. Nəticələr üçün yeni kodu yaz.')}catch{if(mode==='end'&&!n.textContent)tell('Nəticələr yüklənmədi.')}
- if(mode==='end'&&pend().some(v=>v.who===me&&v.ep===ep))tell('Səsin yadda saxlanıldı. İnternet olanda özü göndəriləcək.')}
+ if(mode==='end'&&pend().some(v=>v.who===me&&v.ep===ep))tell(tokenOf(me)?'Səsin yadda saxlanıldı. İnternet olanda özü göndəriləcək.':'PIN sıfırlanıb. Səsin telefonda qalır: «Əvvəldən başla» düyməsinə bas, adını seç və PIN kodunu yaz.')}
 let me='';
 
 const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),ss=(a,b,x)=>{x=cl((x-a)/(b-a));return x*x*(3-2*x)},mix=(a,b,t)=>a+(b-a)*t;
@@ -247,7 +316,12 @@ function corridor(t,o){const L=o.L,cz=Math.min(o.cz||0,5.2),F=470,VX=360,VY=600,
  const sh=(c,v)=>`rgb(${c.map(n=>Math.round(n*v)).join()})`;
  const Q=(a,f)=>{g.fillStyle=f;g.beginPath();a.forEach((p,i)=>{const q=P(...p);i?g.lineTo(...q):g.moveTo(...q)});g.closePath();g.fill()};
  R(0,0,W,H,'#000');const n=36;
- for(let i=n-1;i>=0;i--){const a=.5+i*(Z-.5)/n,b=.5+(i+1)*(Z-.5)/n+.02;if(b<cz+.15)continue;const v=lit((a+b)/2);
+ /* old and slow phones: every polygon is costly there (216 of them, 10 times the price of any other scene), so the same slices become colour stops of six shapes */
+ if(low>1){const z0=Math.min(cz+.6,Z-.2),band=(y,c)=>{const p=z=>P(0,y,z)[1],A=p(z0),B=p(Z),k=g.createLinearGradient(0,A,0,B);for(let i=0;i<n;i++){const a=.5+i*(Z-.5)/n,b=a+(Z-.5)/n;if(b<=z0)continue;const q=z=>cl((p(z)-A)/(B-A)),f=c(i,lit((a+b)/2));k.addColorStop(q(Math.max(a,z0)),f);k.addColorStop(q(b),f)}R(0,Math.min(A,B),W,Math.abs(B-A),k)};
+  band(1.25,(i,v)=>sh(i%4<2?[96,104,98]:[80,88,84],v));band(-1.2,(i,v)=>sh([70,84,82],v*.8));
+  for(const s of[-1,1]){const p=z=>P(s,0,z)[0],A=p(z0),B=p(Z),wall=c=>{const k=g.createLinearGradient(A,0,B,0);for(let i=0;i<=12;i++){const x=i/12,z=cz+F*s/(A+(B-A)*x-VX);k.addColorStop(x,sh(c,lit(z)))}return k};
+   Q([[s,-1.2,z0],[s,.35,z0],[s,.35,Z],[s,-1.2,Z]],wall([64,112,110]));Q([[s,.35,z0],[s,1.25,z0],[s,1.25,Z],[s,.35,Z]],wall([34,66,66]))}}
+ else for(let i=n-1;i>=0;i--){const a=.5+i*(Z-.5)/n,b=.5+(i+1)*(Z-.5)/n+.02;if(b<cz+.15)continue;const v=lit((a+b)/2);
   Q([[-1,1.25,a],[1,1.25,a],[1,1.25,b],[-1,1.25,b]],sh(i%4<2?[96,104,98]:[80,88,84],v));
   Q([[-1,-1.2,a],[1,-1.2,a],[1,-1.2,b],[-1,-1.2,b]],sh([70,84,82],v*.8));
   for(const s of[-1,1]){Q([[s,-1.2,a],[s,.35,a],[s,.35,b],[s,-1.2,b]],sh([64,112,110],v));Q([[s,.35,a],[s,1.25,a],[s,1.25,b],[s,.35,b]],sh([34,66,66],v))}}
@@ -262,9 +336,9 @@ function corridor(t,o){const L=o.L,cz=Math.min(o.cz||0,5.2),F=470,VX=360,VY=600,
 }
 const seen=()=>C.width/Math.max(C.width/W,C.height/H)/1.045;
 function journal(t,o){R(0,0,W,H,LG(0,0,0,H,'#071314','#0d2224','#050c0d'));glow(360,560,620,'120,200,190',.2);
- cam(Math.min((o.z||1)+t*.02,seen()/536),360,o.cy||600,()=>{RR(76,250,568,(o.pre?282:o.nw?190:98)+368,18,'#e7ece3');RR(76,250,568,104,[18,18,0,0],'#17494a');T('Qeydlər',108,317,40,'#f5f1e0','left',OS);T('24 dekabr',612,315,25,'#bcd6d0','right');
+ cam(Math.min((o.z||1)+t*.02,seen()/536),360,o.cy||600,()=>{RR(76,250,568,98+92*((o.rows||[1,2,3]).length-3+(o.pre||[]).length+(o.nw?1:0))+368,18,'#e7ece3');RR(76,250,568,104,[18,18,0,0],'#17494a');T('Qeydlər',108,317,40,'#f5f1e0','left',OS);T(o.date||'24 dekabr',612,315,25,'#bcd6d0','right');
  T('Saat',108,396,22,'#66756f');T('Otaq',262,396,22,'#66756f');T('Əməkdaş',430,396,22,'#66756f');
- const rows=[['17:00','1','Əli'],['18:30','2','İlkin'],['20:00','3','Rizvan'],...(o.pre||[])];
+ const rows=[...(o.rows||[['17:00','1','Əli'],['18:30','2','İlkin'],['20:00','3','Rizvan']]),...(o.pre||[])];
  rows.forEach((r,i)=>{const y=412+i*92;if(o.hi&&t>=o.hi[i]&&t<(o.hi[i+1]??99))R(84,y+2,552,84,'#ffdf9a');R(96,y+88,528,2,'#c5cec6');const bad=r[1]==='4';if(bad)R(84,y+2,552,84,'#f0cfc6');['108','262','430'].forEach((x,k)=>T(k===1?'Otaq '+r[1]:r[k],+x,y+56,31,bad?'#a51d13':'#1b2b2a'))});
  if(!o.nw)return;const y=412+rows.length*92,s=`${o.nw[0]}|Otaq 4|${o.nw[1]}`,n=Math.floor(cl((t-o.at)/1.7)*s.length),parts=s.slice(0,n).split('|');
  if(t>o.at-.4)R(84,y+2,552,84,`rgba(214,56,44,${.2+.1*Math.sin(t*9)})`);[108,262,430].forEach((x,k)=>{if(parts[k]){g.font='700 33px "Golos Text",sans-serif';g.textAlign='left';g.fillStyle='#a51d13';g.fillText(parts[k],x,y+56,k===2?195:300)}});
@@ -274,16 +348,16 @@ function desk(t,o){const ring=o.ring&&t%2.4<1.25,sh=ring?Math.sin(t*95)*5:0;
  R(0,0,W,H,LG(0,0,0,H,'#071112','#241509','#0c0603'));for(let i=0;i<14;i++)R(0,520+i*58,W,2,'rgba(0,0,0,.25)');glow(120,380,640,'240,165,75',.34);
  cam(1.02+t*.016,360,620,()=>{g.save();g.translate(sh,0);g.fillStyle='rgba(0,0,0,.55)';g.beginPath();g.ellipse(370,940,300,46,0,0,TAU);g.fill();
  g.fillStyle=LG(0,480,0,940,'#26383a','#0c1516');g.beginPath();g.moveTo(170,500);g.lineTo(560,500);g.lineTo(640,930);g.lineTo(90,930);g.closePath();g.fill();
- RR(330,540,220,110,8,ring?'#d5efc4':'#a9c79b');T('OTAQ 4',440,592,38,'#14250f','center',OS);T(o.off?'00:0'+Math.min(9,Math.floor(t)):'gələn zəng',440,630,22,'#20391a','center');if(ring)glow(440,595,220,'190,240,160',.28);
+ RR(330,540,220,110,8,ring?'#d5efc4':'#a9c79b');T(o.from||'OTAQ 4',440,592,38,'#14250f','center',OS);T(o.off?'00:0'+Math.min(9,Math.floor(t)):'gələn zəng',440,630,22,'#20391a','center');if(ring)glow(440,595,220,'190,240,160',.28);
  for(let r=0;r<4;r++)for(let c=0;c<3;c++)RR(334+c*76+r*4,682+r*56,62,40,8,'#3b5053');
  RR(150,528,120,60,14,'#081011');RR(118,820,130,64,14,'#081011');
  g.fillStyle=ring?'#ff4a38':'#5b1914';g.beginPath();g.arc(592,526,11,0,TAU);g.fill();if(ring)glow(592,526,90,'255,60,40',.7);
  if(!o.off){g.save();g.translate(196,700+(ring?Math.sin(t*80)*4:0));g.rotate(.09);RR(-46,-196,92,400,42,'#152325');RR(-62,-206,124,108,38,'#1c2f31');RR(-62,104,124,108,38,'#1c2f31');RR(-34,-90,14,190,7,'#36504f');g.restore()}
  g.strokeStyle='#0b1415';g.lineWidth=13;g.beginPath();g.moveTo(110,900);for(let i=0;i<=60;i++){const q=i/60,a=o.off?1:0;g.lineTo(mix(110,a?-20:20,q)+Math.sin(i*1.15)*16,mix(900,a?-40:1180,q))}g.stroke();g.restore()});
 }
-function chat(t,o){R(0,0,W,H,'#02060a');glow(360,620,640,'70,120,130',.28);
+function chat(t,o){R(-200,-200,1120,1700,'#02060a');glow(360,620,640,'70,120,130',.28);
  cam(1+t*.01,360,620,()=>{RR(118,190,484,860,54,'#1b2628');RR(130,202,460,836,44,'#081114');T(o.time,176,250,25,'#e8efe9');
- g.fillStyle='#7a3f4c';g.beginPath();g.arc(194,312,30,0,TAU);g.fill();T('N',194,323,30,'#fff','center',OS);T('Nurlana',240,322,29,'#fff');R(130,360,460,2,'#1f2e31');
+ g.fillStyle='#7a3f4c';g.beginPath();g.arc(194,312,30,0,TAU);g.fill();T((o.from||'Nurlana')[0],194,323,30,'#fff','center',OS);T(o.from||'Nurlana',240,322,29,'#fff');R(130,360,460,2,'#1f2e31');
  let y=400;o.m.forEach(([at,ls])=>{if(t<at){if(t>at-1.1){RR(156,y,104,54,24,'#1d2c30');for(let i=0;i<3;i++){g.fillStyle=`rgba(220,235,230,${.35+.5*Math.max(0,Math.sin(t*8-i))})`;g.beginPath();g.arc(184+i*24,y+27,6,0,TAU);g.fill()}y+=9999}return}
   const k=ss(at,at+.2,t),h=24+ls.length*36;g.font='600 27px "Golos Text",sans-serif';const w=Math.max(...ls.map(s=>g.measureText(s).width))+44;g.globalAlpha=k;RR(156,y+(1-k)*20,w,h,22,'#22363b');ls.forEach((s,i)=>T(s,178,y+44+i*36+(1-k)*20,27,'#f4f5ee'));g.globalAlpha=1;y+=h+16})});
 }
@@ -373,11 +447,13 @@ function rainface(t,o={}){R(0,0,W,H,LG(0,0,0,H,'#0a1620','#14262e','#05090c'));f
 
 /* ---------- sound: effects only, no music ---------- */
 let A,out,nb,rg,rf,hb=0,kick=0;
-function audio(){if(A){A.resume().catch(()=>{});return}try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch{}try{A=new(window.AudioContext||window.webkitAudioContext)()}catch{return}
- A.onstatechange=()=>{if(A.state==='interrupted'&&(mode==='play'||mode==='ask'))setP(true)};
+function audio(){if(A&&A.state==='closed'){hush();A=null}if(A){A.resume().catch(()=>{});return}try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch{}try{A=new(window.AudioContext||window.webkitAudioContext)()}catch{return}try{
+ /* Chromium below 41 cannot stop its sound clock (see tools/old-shims.js): silence it and start the voice again from the same word */
+ A.onfreeze=p=>{out.gain.value=p||muted?0:.6;if(p){if(vs)try{vs.stop(0)}catch{}vs=null}else if(V&&V.a!=null)say(V.id,V.t)};
+ A.onstatechange=()=>{if(A&&A.state==='interrupted'&&(mode==='play'||mode==='ask'))setP(true)};
  out=A.createGain();const cp=A.createDynamicsCompressor();out.connect(cp).connect(A.destination);
  nb=A.createBuffer(1,A.sampleRate*3,A.sampleRate);const d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
- const s=A.createBufferSource();s.buffer=nb;s.loop=true;rf=A.createBiquadFilter();rf.type='lowpass';rf.frequency.value=2500;rg=A.createGain();rg.gain.value=0;s.connect(rf).connect(rg).connect(out);s.start();out.gain.value=muted?0:.6}
+ const s=A.createBufferSource();s.buffer=nb;s.loop=true;rf=A.createBiquadFilter();rf.type='lowpass';rf.frequency.value=2500;rg=A.createGain();rg.gain.value=0;s.connect(rf).connect(rg).connect(out);s.start();out.gain.value=muted?0:.6;/* inside the tap: old iPhones start silent otherwise */if(A.state!=='running')A.resume().catch(()=>{})}catch{/* half a sound system is worse than silence */A=null}}
 const amb=(v,f)=>{if(!A)return;rg.gain.setTargetAtTime(v,A.currentTime,.25);rf.frequency.setTargetAtTime(f,A.currentTime,.2)};
 function N(d,f,q,v,o={}){if(!A||A.state!=='running')return;const n=A.currentTime+(o.at||0),s=A.createBufferSource(),b=A.createBiquadFilter(),k=A.createGain();s.buffer=nb;s.loop=true;b.type=o.type||'bandpass';b.frequency.setValueAtTime(f,n);if(o.to)b.frequency.exponentialRampToValueAtTime(o.to,n+d);b.Q.value=q;k.gain.setValueAtTime(.0001,n);k.gain.exponentialRampToValueAtTime(v,n+(o.a||.005));k.gain.exponentialRampToValueAtTime(.0001,n+d);s.connect(b).connect(k).connect(out);s.start(n,Math.random()*2);s.stop(n+d+.05)}
 function O(d,f,v,o={}){if(!A||A.state!=='running')return;const n=A.currentTime+(o.at||0),s=A.createOscillator(),k=A.createGain();s.type=o.type||'sine';s.frequency.setValueAtTime(f,n);if(o.to)s.frequency.exponentialRampToValueAtTime(o.to,n+d);k.gain.setValueAtTime(.0001,n);k.gain.exponentialRampToValueAtTime(v,n+(o.a||.005));k.gain.exponentialRampToValueAtTime(.0001,n+d);s.connect(k).connect(out);s.start(n);s.stop(n+d+.05)}
@@ -389,18 +465,20 @@ const S={tick(){N(.04,3200,6,.35)},key(){N(.05,1900,2,.4);N(.05,500,2,.3,{at:.01
 
 /* ---------- voices: one sound file, cut by the times in VO ---------- */
 let VO={};
-let V=null,VB=null,vs=null,VQ;
-function voices(){if(VQ||!A)return VQ;const e=CUR,c=new AbortController();let w;const beat=()=>{clearTimeout(w);w=setTimeout(()=>c.abort(),15000)};beat();return VQ=fetch(e.audio,{signal:c.signal}).then(async r=>{if(!r.ok)throw Error(r.status);const R=r.body.getReader(),a=[];for(;;){const x=await R.read();if(x.done)break;beat();a.push(x.value)}clearTimeout(w);return new Response(new Blob(a)).arrayBuffer()}).then(b=>new Promise((y,n)=>{const p=A.decodeAudioData(b,y,n);p&&p.catch&&p.catch(()=>{})})).then(b=>{if(CUR===e)VB=b}).catch(()=>{if(CUR===e)VQ=null})}
+let V=null,VB=null,vs=null,VQ,part=0,alive=0;
+function voices(){if(VQ||!A)return VQ;const e=CUR,c=new AbortController();let w;part=0;const beat=()=>{alive=performance.now();clearTimeout(w);w=setTimeout(()=>c.abort(),15000)};beat();return VQ=fetch(e.audio,{signal:c.signal,progress:beat}).then(async r=>{if(!r.ok)throw Error(r.status);if(!r.body){const x=await r.arrayBuffer();clearTimeout(w);part=100;alive=performance.now()+105000;return x}const R=r.body.getReader(),a=[],all=+r.headers.get('content-length');let got=0;for(;;){const x=await R.read();if(x.done)break;beat();a.push(x.value);got+=x.value.length;if(all&&CUR===e)part=Math.min(99,Math.round(got/all*100))}clearTimeout(w);/* now it is decoded: a weak phone needs time for that */part=100;alive=performance.now()+105000;return new Response(new Blob(a)).arrayBuffer()}).then(b=>new Promise((y,n)=>{/* a slow phone may finish after we gave up: the result is still good for the next tap */const p=A.decodeAudioData(b,x=>{if(CUR===e&&!VB)VB=x;y(x)},n);p&&p.catch&&p.catch(()=>{});/* a decoder that never answers must not block the next attempt */setTimeout(n,120000)})).then(b=>{if(CUR===e)VB=b}).catch(()=>{if(CUR===e)VQ=null})}
 function hush(){if(vs)try{vs.stop()}catch{}vs=null;V=null;$('cap').innerHTML=''}
-function say(id,late=0){hush();const v=VO[id];V={id,k:v.k,t:late,g:-1,i:-1,a:null};if(!VB||!A||late>v.d)return;const n=vs=A.createBufferSource();n.buffer=VB;let q=n;
+function say(id,late=0){hush();const v=VO[id];V={id,k:v.k,t:late,g:-1,i:-1,a:null};if(!VB||!A||late>v.d)return;const wait=Math.max(0,-late);late=Math.max(0,late);const n=vs=A.createBufferSource();n.buffer=VB;let q=n;
  const go=A.createGain();go.gain.value=v.fx==='x'?2.2:v.k==='n'?2.1:1.6;
  if(v.fx){const h=A.createBiquadFilter(),l=A.createBiquadFilter();h.type='highpass';h.frequency.value=v.fx==='x'?420:260;l.type='lowpass';l.frequency.value=v.fx==='x'?2900:3900;q.connect(h).connect(l);q=l}
  q.connect(go).connect(out);
  if(v.k!=='u'){let p=go;for(const[d,k]of v.k==='x'?[[.11,.45],[.23,.4],[.31,.35]]:[[.045,.13],[.09,.5]]){const y=A.createDelay(1),z=A.createGain();y.delayTime.value=d;z.gain.value=k;p.connect(y).connect(z).connect(out);p=z}}
- n.start(0,v.o+late,v.d-late);V.a=A.currentTime-late}
+ n.start(wait?A.currentTime+wait:0,v.o+late,v.d-late);V.a=A.currentTime+wait-late}
 const venv=()=>V?(VO[V.id].e[Math.floor(V.t*25)]||0)/9:0;
 const TAGS={r:'NƏRMİN',u:'NURLANA',x:'NƏRMİN'};let TAG=TAGS;
-function captions(dt){if(!V)return;V.t=V.a!=null&&A.state==='running'?Math.max(V.t,A.currentTime-V.a):V.t+dt;const v=VO[V.id];if(V.t>v.d+.35){V=null;$('cap').innerHTML='';return}
+let ac=-1,an=0;
+function captions(dt){if(!V)return;const pn=performance.now();if(A&&A.currentTime!==ac){ac=A.currentTime;an=pn}/* some phones say 'running' while the sound clock stands still: the words must go on */
+ if(V.a!=null&&A.state==='running'&&pn-Math.max(an,unp)<500){const x=A.currentTime-V.a;/* the sound came back late: the voice jumps to the words on the screen */if(V.t-x>.4)return say(V.id,V.t);V.t=Math.max(V.t,x)}else V.t+=dt;const v=VO[V.id];if(V.t>v.d+.35){V=null;$('cap').innerHTML='';return}
  let i=v.w.findLastIndex(w=>w[0]<=V.t+.04);if(i<0)return;const gi=v.w[i][2];
  if(gi!==V.g){V.g=gi;V.i=-1;$('cap').innerHTML=(v.k==='n'?'':`<small class="${v.fx==='x'?'x':v.k==='x'?'r':v.k}">${v.fx==='x'?'TELEFONDAKI SƏS':TAG[v.k]}</small>`)+v.w.map((w,j)=>w[2]===gi?`<span id="w${j}">${w[1]}</span>`:'').join(' ')}
  if(i!==V.i){$('cap').querySelector('.on')?.classList.remove('on');$('w'+i)?.classList.add('on');V.i=i}}
@@ -409,11 +487,12 @@ function captions(dt){if(!V)return;V.t=V.a!=null&&A.state==='running'?Math.max(V
 const LIST=[{"id": 1, "title": "Otaq 4", "note": "Mərkəzdə cəmi üç otaq var.", "js": "ep/001-3efc6234.js"}],EPISODES=[],LIB={W,H,TAU,g,cl,ss,mix,rnd,R,RR,LG,glow,T,OS,cam,rain,woman,shade,facade,exterior,street,reception,corridor,journal,desk,chat,door4,black,NF,NB,UF,tone,noise,hand,lady,talk,room,portrait,mobile,receiver,runout,rainface,me:()=>me,past:n=>done_(me)[n]||null};
 window.EPISODE=(id,e)=>{const D=k=>e.VO[k].d,at=(k,n)=>e.VO[k].w[Math.min(n,e.VO[k].w.length-1)][0];e.id=id;e.build=()=>e.seq=e.story({...LIB,D,at});e.build();EPISODES.push(e)};
 const loading={},retry={};
-const loadEpisode=id=>loading[id]=loading[id]||new Promise((y,n)=>{const m=LIST.find(x=>x.id===id),c=document.createElement('script'),bad=()=>{delete loading[id];retry[id]=1;c.remove();n(Error('episode'))};const w=setTimeout(bad,15000);c.src=m.js+(retry[id]?'?r='+Date.now():'');c.onload=()=>{clearTimeout(w);const e=EPISODES.find(e=>e.id===id);e?y(e):bad()};c.onerror=bad;document.head.append(c)});
+const loadEpisode=id=>loading[id]=loading[id]||new Promise((y,n)=>{const m=LIST.find(x=>x.id===id),c=document.createElement('script');let w;const bad=()=>{clearTimeout(w);delete loading[id];retry[id]=1;c.remove();n(Error('episode'))};w=setTimeout(bad,15000);c.src=(window.OLD?m.js.replace('ep/','old/'):m.js)+(retry[id]?'?r='+Date.now():'');c.onload=()=>{clearTimeout(w);const e=EPISODES.find(e=>e.id===id);e?y(e):bad()};c.onerror=bad;document.head.append(c)});
 const loadAll=()=>Promise.all(LIST.map(x=>loadEpisode(x.id)));
-let CUR=null;
+let CUR=null,turn=0;
 /* the story is built anew each time, so it can look at past(n): what this player chose in episode n */
-async function useEpisode(id){const e=await loadEpisode(id);e.build();if(CUR!==e){hush();CUR=e;EP=id;VO=e.VO;TAG={...TAGS,...e.chars};VB=null;VQ=null;
+/* only the latest request counts: a slow first episode must not replace the one that is already playing */
+async function useEpisode(id){const my=++turn,e=await loadEpisode(id);if(my!==turn)return e;e.build();if(CUR!==e){hush();CUR=e;EP=id;VO=e.VO;TAG={...TAGS,...e.chars};VB=null;VQ=null;
  document.querySelector('#ask h2').textContent=e.question;$('a').lastChild.data=e.choices.a;$('b').lastChild.data=e.choices.b}
  SEQ=e.seq;INTRO=SEQ.i;A_=SEQ.a;B_=SEQ.b;SIG=id+':'+e.rev;return e}
 
@@ -421,7 +500,9 @@ Object.assign(S,{low(){O(1.5,58,1.1,{to:33,a:.03});N(1.2,130,1,.8,{a:.05,to:60})
  keys(){for(let i=0;i<9;i++)N(.05,5200+Math.random()*2500,14,1.1,{at:i*.05+Math.random()*.03})},thunder(){N(3.6,170,.5,1.5,{a:.12,to:50,type:'lowpass'})}});
 
 /* ---------- player ---------- */
-let seq=null,i=0,t=0,ci=0,si=0,paused=false,muted=false,mode='start',pick='',tl=0,idle=0,prev=0,clock=0,unp=-1e9;
+/* the old WebView of Android 5 does not say that the app went to the background, so the app itself calls appAway */
+let away=false;const gone=()=>away||document.hidden;window.appAway=x=>{if(away===x)return;away=x;if(document.hidden===x&&x)return;const e=document.createEvent('Event');e.initEvent('visibilitychange',false,false);document.dispatchEvent(e)};
+let seq=null,i=0,t=0,ci=0,si=0,paused=false,muted=false,mode='start',pick='',tl=0,idle=0,prev=0,clock=0,unp=-1e9,aw=0;
 const show=m=>{mode=m;if(m==='ask')unp=performance.now();for(const k of['start','ask','end'])$(k).hidden=k!==m;$('bar').hidden=m==='start';$('pause').hidden=m==='end';$('menu').hidden=m!=='play'&&m!=='ask';if(m!=='play')$('stage').classList.remove('idle')};
 function shot(n){i=n;t=0;lastKeep=1;ci=si=0;const s=seq[i];s.snd=(s.snd||[]).sort((a,b)=>a[0]-b[0]);amb(...s.amb)}
 function play(q){enterGame();hush();seq=q;show('play');shot(0);setP(false)}
@@ -430,7 +511,7 @@ let SEQ={},INTRO,A_,B_,SIG='',late=false,lastKeep=0,leaving=-1e9,wl=null;
 const forget=()=>store.set('mh-spot','');
 function keep(){if((mode!=='play'&&mode!=='ask')||!me)return;store.set('mh-spot',JSON.stringify({sig:SIG,who:me,mode,q:seq===INTRO?'i':seq===A_?'a':'b',i,t:+t.toFixed(3),tl:+tl.toFixed(2),pick,late,v:V&&V.t<VO[V.id].d?[V.id,+V.t.toFixed(3)]:null}))}
 function spot(){const s=store.json('mh-spot',null);if(!s||typeof s.sig!=='string'||s.who!==$('who').value||(s.who!==GUEST&&!tokenOf(s.who))||!/^[iab]$/.test(s.q))return null;s.ep=+s.sig.split(':')[0];return LIST.some(x=>x.id===s.ep)?s:null}
-function home(){picked=false;setP(false);hush();kick=0;amb(.2,3000);show('start');awake(false);$('start').scrollTop=0;who();sync($('who').value);flush()}
+function home(){picked=false;hush();kick=0;amb(.2,3000);show('start');setP(false);$('start').scrollTop=0;who();sync($('who').value);flush()}
 function toMenu(back){if(mode!=='play'&&mode!=='ask')return;keep();home();if(!back&&history.state?.g){leaving=performance.now();history.back()}}
 const enterGame=()=>{if(!history.state?.g)history.pushState({g:1},'')};
 /* the screen must not go dark while the story runs without touches */
@@ -438,21 +519,30 @@ let want=false;const awake=on=>{want=on;if(!navigator.wakeLock)return;if(on)navi
 function lock(b,on,text){busy=on;for(const k of['who','ep','go','cont','pin','newname'])$(k).disabled=on;if(on)b.textContent=text;else{$('cont').textContent='Davam et';goText()}}
 /* episode and voices must be here before the first frame */
 async function ready(id){const e2=$('err2');try{await useEpisode(id)}catch{e2.textContent='Seriya yüklənmədi. Yenidən cəhd et.';return false}
- if(A&&!VB)await Promise.race([voices(),new Promise(r=>setTimeout(r,20000))]);if(A&&!VB){e2.textContent='Səslər yüklənmədi. Yenidən cəhd et.';return false}return mode==='start'}
+ if(A&&!VB){/* slow internet: wait as long as something still arrives and show how much; give up after 20 silent seconds */
+  const b=$('cont').hidden||$('go').textContent.includes('…')?$('go'):$('cont');alive=performance.now();let z;await Promise.race([voices(),new Promise(r=>{z=setInterval(()=>{if(part)b.textContent=part>99?'Səslər hazırlanır…':'Səslər yüklənir… '+part+'%';if(VB||performance.now()-alive>20000)r()},400)})]);clearInterval(z)}if(A&&!VB){e2.textContent='Səslər yüklənmədi. Yenidən cəhd et.';return false}return mode==='start'}
 async function goOn(){const s=spot(),b=$('cont');if(!s||busy||performance.now()-leaving<300)return;audio();$('err2').textContent='';lock(b,true,'Səslər yüklənir…');let ok=false;me=s.who;try{ok=await ready(s.ep)}finally{lock(b,false)}if(!ok)return;
  me=s.who;token=tokenOf(me)||'';pick=s.pick;late=!!s.late;hush();enterGame();seq=SEQ[s.q];
  /* the episode was edited since: go on from the beginning of the same shot */
  const same=s.sig===SIG&&s.i<seq.length;shot(Math.min(s.i,seq.length-1));t=same?s.t:0;const q=seq[i];if(same){while(si<q.snd.length&&q.snd[si][0]<=t)si++;while(q.vo&&ci<q.vo.length&&q.vo[ci][0]<=t)ci++}
  if(s.mode==='ask'&&seq===INTRO){tl=Math.max(s.tl,5);hb=0;i=seq.length-1;t=seq[i].d;show('ask');$('ask').focus({preventScroll:true})}else show('play');if(same&&s.v&&VO[s.v[0]])say(s.v[0],s.v[1]);setP(false)}
-function setP(p){const g=mode==='play'||mode==='ask';if(!p&&g&&document.hidden)p=true;if(paused&&!p)unp=performance.now();paused=p;$('hold').hidden=!p||!g;$('stage').classList.toggle('held',mode==='ask');if(p)$('stage').classList.remove('idle');$('pi').setAttribute('d',p?'M8 5l11 7-11 7z':'M8 5v14M16 5v14');if(A)(p?A.suspend():A.resume()).catch(()=>{});awake(!p&&g)}
+function setP(p){const g=mode==='play'||mode==='ask';if(!p&&g&&gone())p=true;if(!p){aw=performance.now();if(paused)unp=aw}paused=p;$('hold').hidden=!p||!g;$('stage').classList.toggle('held',mode==='ask');if(p)$('stage').classList.remove('idle');$('pi').setAttribute('d',p?'M8 5l11 7-11 7z':'M8 5v14M16 5v14');if(A)(p||document.hidden?A.suspend():A.resume()).catch(()=>{});awake(!p&&g)}
 function choose(k,timeout){if(mode!=='ask'||paused||(!timeout&&performance.now()-unp<400))return;pick=k;late=!!timeout;saved=null;
  if(token&&!timeout&&!done_(me)[EP]){if(!pend().some(v=>v.who===me&&v.ep===EP))setPend([...pend(),{who:me,ep:EP,k,tok:token}]);setDone(me,{[EP]:k})}else if(!token&&me===GUEST&&!timeout)setDone(me,{[EP]:k});
  if(token)saved=flush();play(k==='a'?A_:B_)}
 function done(){if(seq===INTRO){show('ask');tl=12;hb=0;say(CUR.ask);$('ask').focus({preventScroll:true})}else{forget();if(!seen_(me).includes(EP))store.set('mh-seen',JSON.stringify({...store.json('mh-seen',{}),[me]:[...seen_(me),EP]}));hush();show('end');awake(false);amb(.12,900);$('ch').textContent=CUR.ends[pick];$('next').hidden=!LIST.some(x=>x.id>EP);$('other').className=$('next').hidden?'go':'alt';$('end').scrollTop=0;results()}}
-function step(dt){clock+=dt;kick=Math.max(0,kick-dt*2.2);captions(dt);
- if(mode==='play'){t+=dt;const s=seq[i];while(si<s.snd.length&&s.snd[si][0]<=t)S[s.snd[si++][1]]();while(s.vo&&ci<s.vo.length&&s.vo[ci][0]<=t){const v=s.vo[ci++];say(v[1],t-v[0])}if(t>=s.d)i+1<seq.length?shot(i+1):done()}
+/* on a slow phone the next frame may come after the beginning of a voice: order it ahead of time, so that no first word is cut */
+function cue(dt,live){const s=seq[i],ahead=dt>.05?Math.min(dt,.6):0;while(s.vo&&ci<s.vo.length&&s.vo[ci][0]<=t+ahead){const v=s.vo[ci++],x=t-v[0];say(v[1],live&&x>.02&&x<.3?0:x)}}
+function step(dt,live){clock+=dt;kick=Math.max(0,kick-dt*2.2);captions(dt);
+ if(mode==='play'){t+=dt;const s=seq[i];while(si<s.snd.length&&s.snd[si][0]<=t)S[s.snd[si++][1]]();cue(dt,live);if(t>=s.d){const x=t-s.d;if(i+1<seq.length){shot(i+1);if(x>.05)t=Math.min(x,seq[i].d*.5);cue(dt,live)}else done()}}
  else if(mode==='ask'){tl-=dt;hb-=dt;if(hb<0){S.heart();hb=mix(.45,1,cl(tl/12))}$('tm').firstChild.style.transform=`scaleX(${cl(tl/12)})`;if(tl<=0)choose(CUR.timeout,true)}else idle+=dt;if(lastKeep){lastKeep=0;keep()}}
-function fit(){const r=C.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);const q=Math.min(1,1800/(r.height*d||1)),w=Math.round(r.width*d*q),h=Math.round(r.height*d*q);if(C.width!==w||C.height!==h){C.width=w;C.height=h}}
+function fit(){const r=C.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);const q=Math.min(1,1800/(r.height*d||1)),k=Math.min(1,Math.max([1,.75,.5][low],360/(r.width*d*q||1))),w=Math.round(r.width*d*q*k),h=Math.round(r.height*d*q*k);if(C.width!==w||C.height!==h){C.width=w;C.height=h}
+ /* on a phone the canvas covers the soft glow: a blurred layer nobody sees still costs memory and time */
+ $('glow').style.display=innerWidth<=C.clientWidth+2?'none':''}
+/* slow phones: 0 = full picture, 1 = 3/4 of the pixels in each direction, 2 = half and no film grain. Two seconds under 22 frames a second lower it, 20 smooth seconds raise it again, unless that failed before */
+let low=0,pn=0,ps=0,pt=0,rise=0,smooth=0;
+function pace(ms){pn++;pt+=ms;if(ms>45)ps++;if(pt<2000||pn<5)return;const slow=ps>pn*.6&&pt/pn>45,quick=pt/pn<24;pn=ps=pt=0;
+ if(slow){smooth=0;if(low<2){if(rise)rise=2;low++;fit()}}else if(low&&quick&&rise<2&&++smooth>9){smooth=0;rise=1;low--;fit()}else if(!quick)smooth=0}
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const gr=document.createElement('canvas');gr.width=gr.height=160;{const x=gr.getContext('2d'),d=x.createImageData(160,160);for(let i=0;i<d.data.length;i+=4){d.data[i]=d.data[i+1]=d.data[i+2]=Math.random()*255;d.data[i+3]=17}x.putImageData(d,0,0)}
 function draw(){const s=Math.max(C.width/W,C.height/H);g.setTransform(s,0,0,s,(C.width-W*s)/2,(C.height-H*s)/2);
@@ -460,14 +550,17 @@ function draw(){const s=Math.max(C.width/W,C.height/H);g.setTransform(s,0,0,s,(C
  if(mode==='start'||mode==='end')cam(1.08,360,860,()=>{facade(idle,mode==='start'?1:.9,mode==='start'?1:3)}),rain(idle,120,.24);else{const q=seq[i];q.draw(Math.min(t,q.d))}g.restore();
  if(mode==='play'&&i===0&&t<.5)R(0,0,W,H,`rgba(0,0,0,${1-t*2})`);
  const v=g.createRadialGradient(360,600,300,360,640,800);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(0,0,0,.7)');R(0,0,W,H,v);
- const p=g.createPattern(gr,'repeat');g.save();g.translate(-rnd(Math.floor(clock*18))*160,-rnd(Math.floor(clock*18)+7)*160);g.fillStyle=p;g.fillRect(0,0,W+160,H+160);g.restore()}
+ if(low>1)return;const p=g.createPattern(gr,'repeat');g.save();g.translate(-rnd(Math.floor(clock*18))*160,-rnd(Math.floor(clock*18)+7)*160);g.fillStyle=p;g.fillRect(0,0,W+160,H+160);g.restore()}
 const GL=$('glow').getContext('2d');let gn=0,mv=0,wk=0;
-const halo=()=>{if(gn++%4||innerWidth<=C.clientWidth+2)return;GL.drawImage(C,0,C.height*.12,C.width,C.height*.76,0,0,64,36)};
+const halo=()=>{if(gn++%(low?24:4)||innerWidth<=C.clientWidth+2)return;GL.drawImage(C,0,C.height*.12,C.width,C.height*.76,0,0,64,36)};
 let bad=0;
 /* the next frame is ordered first: one broken frame must never stop the game */
-function loop(n){requestAnimationFrame(loop);const dt=Math.min(.1,(n-prev)/1000);prev=n;
- if(A&&!paused&&!document.hidden&&A.state!=='running'&&n-wk>400){wk=n;A.resume().catch(()=>{})}
- if(!paused)try{step(A&&A.state!=='running'&&n-unp<2500?0:dt);draw();halo();bad=0}catch(e){console.error(e);C.width=C.width;if(mode==='play'&&++bad>8){bad=0;try{i+1<seq.length?shot(i+1):done()}catch{show('start')}}}
+/* the voices run by the real clock, so the story must take long steps on a slow phone, or it falls behind them */
+function loop(n){requestAnimationFrame(loop);const real=n-prev,dt=Math.min(mode==='play'&&A&&A.state==='running'?1:.1,real/1000);prev=n;if(!paused&&!gone()&&real<2000)pace(real);
+ if(A&&!paused&&!gone()&&A.state!=='running'&&n-wk>400){wk=n;A.resume().catch(()=>{})}
+ /* the story waits for the sound to start, but not for ever */
+ if(!A||A.state==='running'||paused)aw=n;
+ if(!paused)try{step(A&&A.state!=='running'&&n-aw<2500?0:dt,true);draw();halo();bad=0}catch(e){console.error(e);C.width=C.width;if(mode==='play'&&++bad>8){bad=0;try{i+1<seq.length?shot(i+1):done()}catch{show('start')}}}
  if(mode==='play'&&!paused&&n-mv>2600)$('stage').classList.add('idle')}
 new ResizeObserver(()=>{fit();try{draw()}catch{}}).observe(C);fit();
 let picked=false;$('who').onchange=()=>{picked=false;who();sync($('who').value)};$('ep').onchange=()=>{picked=true;epText()};
@@ -480,7 +573,8 @@ $('a').onclick=()=>choose('a');$('b').onclick=()=>choose('b');
 $('other').onclick=()=>{pick=pick==='a'?'b':'a';late=false;play(pick==='a'?A_:B_)};$('again').onclick=()=>{const id=EP;home();$('ep').value=id;picked=true;epText()};
 $('next').onclick=()=>{const x=LIST.find(x=>x.id>EP);home();$('ep').value=x.id;picked=true;epText();begin()};
 $('menu').onclick=()=>toMenu();$('cont').onclick=goOn;
-addEventListener('popstate',()=>{leaving=-1e9;if(mode==='end')home();else toMenu(true)});addEventListener('pagehide',()=>{keep();if(mode==='play'||mode==='ask')setP(true);else A?.suspend()});addEventListener('pageshow',e=>{if(e.persisted&&(mode==='start'||mode==='end'))A?.resume()});
+/* our own step back can arrive after the game was started again: then stay in the game */
+addEventListener('popstate',()=>{const ours=performance.now()-leaving<2000;leaving=-1e9;if(ours){if(mode==='play'||mode==='ask')enterGame()}else if(mode==='end')home();else toMenu(true)});addEventListener('pagehide',()=>{keep();if(mode==='play'||mode==='ask')setP(true);else A?.suspend()});addEventListener('pageshow',e=>{if(e.persisted&&(mode==='start'||mode==='end'))A?.resume()});
 $('pause').onclick=()=>setP(!paused);$('hold').onclick=()=>setP(false);$('mute').onclick=e=>{if(e.detail)$('mute').blur();muted=!muted;$('mute').setAttribute('aria-pressed',muted);$('wav').style.display=muted?'none':'';if(A)out.gain.value=muted?0:.6};
 {const root=document.documentElement,full=()=>{document.fullscreenElement?document.exitFullscreen():root.requestFullscreen?.().catch(()=>{})};
  if(document.fullscreenEnabled&&matchMedia('(hover:hover) and (pointer:fine)').matches)$('full').hidden=false;$('full').onclick=e=>{if(e.detail)$('full').blur();full()};
@@ -489,12 +583,15 @@ $('pause').onclick=()=>setP(!paused);$('hold').onclick=()=>setP(false);$('mute')
   if(k==='Escape')toMenu();else if(k==='KeyF'&&!$('full').hidden)full();else if(k==='KeyM')$('mute').click();else if((mode==='play'||mode==='ask')&&k==='Space'&&!e.target.closest('button')){e.preventDefault();setP(!paused)}
   else if(mode==='ask'&&!paused&&(k==='KeyA'||k==='ArrowLeft'))choose('a');else if(mode==='ask'&&!paused&&(k==='KeyB'||k==='ArrowRight'))choose('b');wake()})}
 document.addEventListener('visibilitychange',()=>{const inGame=mode==='play'||mode==='ask';
- if(document.hidden){if(inGame){keep();setP(true)}else A?.suspend()}else{if(!inGame)A?.resume();fresh();flush()}});
+ if(gone()){if(inGame){keep();setP(true)}else A?.suspend()}else{if(!inGame)A?.resume();fresh();flush()}});
 /* install hint: hidden inside the installed app */
 {const ua=navigator.userAgent,app=/MerkezHorrorApp/.test(ua)||navigator.standalone||matchMedia('(display-mode:standalone)').matches,ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1);
- if(!app&&(ios||/Android/.test(ua))){const p=$('inst');p.hidden=false;if(ios)p.textContent='iPhone-a quraşdır: Safari-də «Paylaş» (Поделиться) düyməsinə bas, sonra «Ana ekrana əlavə et» (На экран «Домой») bəndini seç.';else{const a=document.createElement('a');a.href='merkez-horror.apk';a.textContent='Android tətbiqini yüklə';p.append(a)}}}
+ if(!app&&(ios||/Android/.test(ua))){const p=$('inst');p.hidden=false;if(ios)p.textContent='iPhone-a quraşdır: Safari-də «Paylaş» (Поделиться) düyməsinə bas, sonra «Ana ekrana əlavə et» (На экран «Домой») bəndini seç.';else{const a=document.createElement('a');a.href='merkez-horror.apk';a.textContent='Android tətbiqini yüklə';p.append(a)}}
+/* old iPhones: the page may stay shifted after the keyboard, and the silent switch also mutes the game */
+if(ios){addEventListener('focusout',()=>setTimeout(()=>{if(!/INPUT|SELECT/.test(document.activeElement?.tagName))scrollTo(0,0)},100));
+ if(!navigator.audioSession)$('start').querySelector('.s').append(' Səs gəlmirsə, iPhone-un yan tərəfindəki səssiz rejim düyməsini yoxla.')}}
 addEventListener('beforeinstallprompt',e=>{if(/Android/.test(navigator.userAgent))return;e.preventDefault();const p=$('inst'),b=document.createElement('button');b.type='button';b.className='alt';b.style.width='100%';b.textContent='Kompüterə quraşdır';b.onclick=()=>{e.prompt();p.hidden=true};p.replaceChildren(b);p.hidden=false});
 window.otaq={snd:()=>A&&A.state,who(n){me=n},use:useEpisode,at(q,n,x){seq=SEQ[q];show('play');hush();shot(n);kick=0;step(x);kick=0;paused=true;captions(0);draw()},len:()=>[INTRO,A_,B_].map(q=>q.map(s=>+s.d.toFixed(1))),vb:()=>VB&&VB.duration};
 requestAnimationFrame(loop);fresh();eps();useEpisode(+$('ep').value).catch(()=>{});
 {const c=store.get('mh-code');if(c){$('code').value=c;enter(c,true)}}
-}</script></body></html>
+}</script><script>oldGame()</script></body></html>
