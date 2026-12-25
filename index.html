@@ -158,7 +158,7 @@ body{background:#050b0d;color:#f3efe2}#c{left:0;width:100%}
 <script>
 /* separate and old-fashioned on purpose: it must work even when the game below cannot start.
    Phones whose browser is too old for the main code get the same game translated by tools/old.js */
-var OLDJS='old/game-058a2299.js';
+var OLDJS='old/game-d5965750.js';
 function oldGame(){if(window.otaq)return;var e=document.getElementById('err'),last='';
 function sick(){if(window.otaq)return;if(e)e.textContent='Oyun açılmadı. İnterneti yoxla və səhifəni yenidən aç. Kömək etməsə, brauzeri (Android-də System WebView və Chrome-u) yenilə.';
 function look(){var x=new XMLHttpRequest();x.open('GET','version.txt?t='+(+new Date()));x.onload=function(){var v=(x.responseText||'').replace(/\s/g,'');if(x.status===200&&last&&v!==last)location.reload();last=last||v};x.send()}
@@ -175,7 +175,7 @@ const API='https://cgwmfwkfasmwyqivnsqr.supabase.co/rest/v1/rpc/',KEY='sb_publis
 const mem={},store={get(k){if(k in mem)return mem[k];try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v);delete mem[k]}catch{mem[k]=v}},json(k,d){try{return JSON.parse(this.get(k))||d}catch{return d}}};
 const rpc=async(fn,body)=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),12000);try{const r=await fetch(API+fn,{method:'POST',signal:c.signal,headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(body)});if(!r.ok)throw Error(r.status);return await r.json()}finally{clearTimeout(t)}};
 /* new episodes reach every installed app by themselves: when the game opens or comes back to the screen it compares versions */
-const VER='20261225120024';let busy=false;
+const VER='20261225121031';let busy=false;
 async function fresh(){const no=()=>mode!=='start'||busy||$('pin').value||$('newname').value||(!$('gate').hidden&&document.activeElement===$('code'));if(no())return;try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();
  /* the hosting may serve an old page or an old version.txt for about 10 minutes, and its servers may disagree:
     only a later version counts (publish.sh and rollback.sh always give a later one), each is tried once in 11 minutes */

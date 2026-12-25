@@ -31,6 +31,7 @@ python3 tests/monkey.py
 # только известные папки: посторонний файл не попадёт в открытый репозиторий
 git add -u
 git add index.html version.txt ep old fonts docs episodes tests/*.py tools/*.py tools/*.js tools/*.sh tools/package.json db/*.sql *.sh
+if [ -n "$APK" ]; then git add android; fi
 if [ -z "$APK" ] && git diff --cached --name-only | grep -E '^android/|\.apk$'; then git reset -q; echo "СТОП: изменены файлы приложения Android. Если владелец просил, запустите с APK=1"; exit 1; fi
 # репозиторий открытый: слова из .private-words (код команды и т. п.) не должны в него попасть, в том числе через коммиты, сделанные руками
 P=$(mktemp); grep '[^[:space:]]' .private-words > "$P"
