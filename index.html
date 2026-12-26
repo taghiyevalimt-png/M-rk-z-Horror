@@ -160,7 +160,7 @@ body{background:#050b0d;color:#f3efe2}#c{left:0;width:100%}
 <script>
 /* separate and old-fashioned on purpose: it must work even when the game below cannot start.
    Phones whose browser is too old for the main code get the same game translated by tools/old.js */
-var OLDJS='old/game-c1d86175.js';
+var OLDJS='old/game-50ca5a04.js';
 function oldGame(){if(window.otaq)return;var e=document.getElementById('err'),last='';
 function sick(){if(window.otaq)return;if(e)e.textContent='Oyun açılmadı. İnterneti yoxla və səhifəni yenidən aç. Kömək etməsə, brauzeri (Android-də System WebView və Chrome-u) yenilə.';
 function look(){var x=new XMLHttpRequest();x.open('GET','version.txt?t='+(+new Date()));x.onload=function(){var v=(x.responseText||'').replace(/\s/g,'');if(x.status===200&&last&&v!==last)location.reload();last=last||v};x.send()}
@@ -179,7 +179,7 @@ const mem={},store={get(k){if(k in mem)return mem[k];try{return localStorage.get
 if(store.get('mh-gen')!=='2'){for(const k of['mh-spot','mh-done','mh-seen','mh-pend'])store.set(k,'');store.set('mh-gen','2')}
 const rpc=async(fn,body)=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),12000);try{const r=await fetch(API+fn,{method:'POST',signal:c.signal,headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(body)});if(!r.ok)throw Error(r.status);return await r.json()}finally{clearTimeout(t)}};
 /* new episodes reach every installed app by themselves: when the game opens or comes back to the screen it compares versions */
-const VER='20261226120545';let busy=false;
+const VER='20261226131051';let busy=false;
 async function fresh(){const no=()=>mode!=='start'||busy||$('pin').value||$('newname').value||(!$('gate').hidden&&document.activeElement===$('code'));if(no())return;try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();
  /* the hosting may serve an old page or an old version.txt for about 10 minutes, and its servers may disagree:
     only a later version counts (publish.sh and rollback.sh always give a later one), each is tried once in 11 minutes */
@@ -516,7 +516,7 @@ function reelStep(dt){if(!isFilm()||!(mode==='play'&&filmSeq()||mode==='ask'))re
 function film(){R(-40,-40,W+80,H+80,'#04080b');if(FV&&CUR&&CUR.ready&&FV.readyState>1&&FV.videoWidth)g.drawImage(FV,0,0,W,H)}
 
 /* ---------- episodes: a small file each, listed by tools/pack.py ---------- */
-const LIST=[{"id": 1, "title": "Üçüncü mərtəbə", "note": "Yağışlı gecə. Mərkəz bağlıdır.", "js": "ep/001-82a29fb9.js"}, {"id": 2, "title": "Pəncərədəki iki nəfər", "note": "Zeyd qapının qabağındadır.", "js": "ep/002-f41f8dd5.js"}],EPISODES=[],LIB={W,H,TAU,g,cl,ss,mix,rnd,R,RR,LG,glow,T,OS,cam,rain,woman,shade,facade,exterior,street,reception,corridor,journal,desk,chat,door4,black,NF,NB,UF,tone,noise,hand,lady,talk,room,portrait,mobile,receiver,runout,rainface,film,me:()=>me,past:n=>done_(me)[n]||null};
+const LIST=[{"id": 1, "title": "Üçüncü mərtəbə", "note": "Yağışlı gecə. Mərkəz bağlıdır.", "js": "ep/001-82a29fb9.js"}, {"id": 2, "title": "Pəncərədəki iki nəfər", "note": "Zeyd qapının qabağındadır.", "js": "ep/002-f41f8dd5.js"}, {"id": 3, "title": "Aşağıdakı kimdi?", "note": "Giriş qapısı öz-özünə açılır.", "js": "ep/003-d5db73a4.js"}],EPISODES=[],LIB={W,H,TAU,g,cl,ss,mix,rnd,R,RR,LG,glow,T,OS,cam,rain,woman,shade,facade,exterior,street,reception,corridor,journal,desk,chat,door4,black,NF,NB,UF,tone,noise,hand,lady,talk,room,portrait,mobile,receiver,runout,rainface,film,me:()=>me,past:n=>done_(me)[n]||null};
 window.EPISODE=(id,e)=>{const D=k=>e.VO[k].d,at=(k,n)=>e.VO[k].w[Math.min(n,e.VO[k].w.length-1)][0];e.id=id;e.build=()=>e.seq=e.story({...LIB,D,at});e.build();EPISODES.push(e)};
 const loading={},retry={};
 const loadEpisode=id=>loading[id]=loading[id]||new Promise((y,n)=>{const m=LIST.find(x=>x.id===id),c=document.createElement('script');let w;const bad=()=>{clearTimeout(w);delete loading[id];retry[id]=1;c.remove();n(Error('episode'))};w=setTimeout(bad,15000);c.src=(window.OLD?m.js.replace('ep/','old/'):m.js)+(retry[id]?'?r='+Date.now():'');c.onload=()=>{clearTimeout(w);const e=EPISODES.find(e=>e.id===id);e?y(e):bad()};c.onerror=bad;document.head.append(c)});
