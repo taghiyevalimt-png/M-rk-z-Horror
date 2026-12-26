@@ -2,7 +2,7 @@
 <html lang="az"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
 <title>Mərkəz Horror</title>
-<meta name="claude:search" content="Azerbaijani interactive horror episode, with voice narration, about one minute long, set at night in a health centre. The viewer watches an animated scene with captions and sound effects, then picks one of two choices and sees a different ending. Dark illustrated style, people drawn with smooth faces that have no features. Interactive story, choose your own adventure, pilot episode.">
+<meta name="claude:search" content="Azerbaijani interactive horror series for one team: short animated video episodes with voices and captions, about two minutes each, set in a health centre. At the end of an episode the viewer picks one of two choices and sees what colleagues chose.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png">
 <meta name="theme-color" content="#050b0d"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mərkəz Horror"><meta name="apple-mobile-web-app-status-bar-style" content="black">
@@ -39,7 +39,7 @@ button,select,input{font:inherit;color:inherit;min-height:48px;border-radius:10p
 :focus-visible{outline:3px solid var(--lamp);outline-offset:3px}
 [hidden]{display:none!important}
 #cap{position:absolute;inset:auto 0 12%;padding:0 18px;text-align:center;font-weight:700;font-size:clamp(24px,4vh,34px);line-height:1.25;text-wrap:balance;text-shadow:0 0 3px #000,0 2px 10px #000,0 0 26px #000;pointer-events:none}
-#cap span{display:inline-block;margin:0 .14em;transition:transform .12s,color .12s}#cap .on{color:#ffc65c;transform:scale(1.13)}
+#cap span{display:inline-block;margin:0 .16em;transition:transform .12s,color .12s}#cap .on{color:#ffc65c;transform:scale(1.05)}
 #cap small{display:block;width:max-content;margin:0 auto 8px;padding:3px 12px;border-radius:20px;background:var(--red);font-size:14px;text-shadow:none}#cap small.r{background:#8b6a45}#cap small.u{background:#7d3044}
 #bar{position:absolute;top:10px;right:10px;display:flex;gap:8px}
 #bar button{width:48px;border:0;background:#0009;display:grid;place-items:center}
@@ -149,7 +149,7 @@ body{background:#050b0d;color:#f3efe2}#c{left:0;width:100%}
 <button class="go" id="go">Başla</button></form>
 <p id="inst" hidden></p>
 <p class="s">Səslə izlə, qulaqcıqla daha yaxşıdır. Hekayə uydurmadır, səslər süni intellektlə (ElevenLabs) yaradılıb.</p></section>
-<section class="pan" id="ask" tabindex="-1" hidden><h2>Nərmin nə etsin?</h2><div id="tm"><i></i></div>
+<section class="pan" id="ask" tabindex="-1" hidden><h2></h2><div id="tm"><i></i></div>
 <button class="ch" id="a"><span>A</span>Telefonu götürsün</button>
 <button class="ch" id="b"><span>B</span>Çölə, Nurlananın yanına qaçsın</button></section>
 <section class="pan" id="end" hidden><h2>Davamı var</h2><p id="ch" style="text-align:center"></p><p id="note" role="status" hidden></p><div id="res" hidden><div id="ra"><b>A</b><span></span></div><div id="rb"><b>B</b><span></span></div></div>
@@ -158,7 +158,7 @@ body{background:#050b0d;color:#f3efe2}#c{left:0;width:100%}
 <script>
 /* separate and old-fashioned on purpose: it must work even when the game below cannot start.
    Phones whose browser is too old for the main code get the same game translated by tools/old.js */
-var OLDJS='old/game-d5965750.js';
+var OLDJS='old/game-e3623fb8.js';
 function oldGame(){if(window.otaq)return;var e=document.getElementById('err'),last='';
 function sick(){if(window.otaq)return;if(e)e.textContent='Oyun açılmadı. İnterneti yoxla və səhifəni yenidən aç. Kömək etməsə, brauzeri (Android-də System WebView və Chrome-u) yenilə.';
 function look(){var x=new XMLHttpRequest();x.open('GET','version.txt?t='+(+new Date()));x.onload=function(){var v=(x.responseText||'').replace(/\s/g,'');if(x.status===200&&last&&v!==last)location.reload();last=last||v};x.send()}
@@ -173,9 +173,11 @@ const $=i=>document.getElementById(i),C=$('c'),g=C.getContext('2d'),W=720,H=1280
 /* ---------- team server: the key below is public by design, every call also needs the team code ---------- */
 const API='https://cgwmfwkfasmwyqivnsqr.supabase.co/rest/v1/rpc/',KEY='sb_publishable_8o5mZ5Ykxin7eZsbDwhRUw_H0Yc94sx';let EP=0;
 const mem={},store={get(k){if(k in mem)return mem[k];try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v);delete mem[k]}catch{mem[k]=v}},json(k,d){try{return JSON.parse(this.get(k))||d}catch{return d}}};
+/* 26.12.2026: the trial episodes are gone, and with them the places, choices and unsent votes kept on this phone */
+if(store.get('mh-gen')!=='2'){for(const k of['mh-spot','mh-done','mh-seen','mh-pend'])store.set(k,'');store.set('mh-gen','2')}
 const rpc=async(fn,body)=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),12000);try{const r=await fetch(API+fn,{method:'POST',signal:c.signal,headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(body)});if(!r.ok)throw Error(r.status);return await r.json()}finally{clearTimeout(t)}};
 /* new episodes reach every installed app by themselves: when the game opens or comes back to the screen it compares versions */
-const VER='20261225121031';let busy=false;
+const VER='20261226095502';let busy=false;
 async function fresh(){const no=()=>mode!=='start'||busy||$('pin').value||$('newname').value||(!$('gate').hidden&&document.activeElement===$('code'));if(no())return;try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();
  /* the hosting may serve an old page or an old version.txt for about 10 minutes, and its servers may disagree:
     only a later version counts (publish.sh and rollback.sh always give a later one), each is tried once in 11 minutes */
@@ -340,7 +342,7 @@ function journal(t,o){R(0,0,W,H,LG(0,0,0,H,'#071314','#0d2224','#050c0d'));glow(
  T('Saat',108,396,22,'#66756f');T('Otaq',262,396,22,'#66756f');T('Əməkdaş',430,396,22,'#66756f');
  const rows=[...(o.rows||[['17:00','1','Əli'],['18:30','2','İlkin'],['20:00','3','Rizvan']]),...(o.pre||[])];
  rows.forEach((r,i)=>{const y=412+i*92;if(o.hi&&t>=o.hi[i]&&t<(o.hi[i+1]??99))R(84,y+2,552,84,'#ffdf9a');R(96,y+88,528,2,'#c5cec6');const bad=r[1]==='4';if(bad)R(84,y+2,552,84,'#f0cfc6');['108','262','430'].forEach((x,k)=>T(k===1?'Otaq '+r[1]:r[k],+x,y+56,31,bad?'#a51d13':'#1b2b2a'))});
- if(!o.nw)return;const y=412+rows.length*92,s=`${o.nw[0]}|Otaq 4|${o.nw[1]}`,n=Math.floor(cl((t-o.at)/1.7)*s.length),parts=s.slice(0,n).split('|');
+ if(!o.nw)return;const y=412+rows.length*92,s=`${o.nw[0]}|Otaq 3|${o.nw[1]}`,n=Math.floor(cl((t-o.at)/1.7)*s.length),parts=s.slice(0,n).split('|');
  if(t>o.at-.4)R(84,y+2,552,84,`rgba(214,56,44,${.2+.1*Math.sin(t*9)})`);[108,262,430].forEach((x,k)=>{if(parts[k]){g.font='700 33px "Golos Text",sans-serif';g.textAlign='left';g.fillStyle='#a51d13';g.fillText(parts[k],x,y+56,k===2?195:300)}});
  if(t%.8<.45){const k=parts.length-1;g.font='700 33px "Golos Text",sans-serif';R([108,262,430][k]+Math.min(k===2?195:300,g.measureText(parts[k]).width)+5,y+26,4,38,'#a51d13')}});
 }
@@ -446,12 +448,12 @@ function rainface(t,o={}){R(0,0,W,H,LG(0,0,0,H,'#0a1620','#14262e','#05090c'));f
  cam((o.z||1)+t*.025,360,600,()=>{glow(560,300,520,'250,210,140',.25);lady(350,640,1.28,{t,side:1,l:.85,rim:'rgba(250,215,150,.75)',...o.f});if(o.prop)o.prop(t)});rain(t,150,.36,64)}
 
 /* ---------- sound: effects only, no music ---------- */
-let A,out,nb,rg,rf,hb=0,kick=0;
-function audio(){if(A&&A.state==='closed'){hush();A=null}if(A){A.resume().catch(()=>{});return}try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch{}try{A=new(window.AudioContext||window.webkitAudioContext)()}catch{return}try{
+let A,out,flm,nb,rg,rf,hb=0,kick=0;
+function audio(){if(A&&A.state==='closed'){hush();TR=TG=null;A=null}if(A){A.resume().catch(()=>{});return}try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch{}try{A=new(window.AudioContext||window.webkitAudioContext)()}catch{return}try{
  /* Chromium below 41 cannot stop its sound clock (see tools/old-shims.js): silence it and start the voice again from the same word */
- A.onfreeze=p=>{out.gain.value=p||muted?0:.6;if(p){if(vs)try{vs.stop(0)}catch{}vs=null}else if(V&&V.a!=null)say(V.id,V.t)};
+ A.onfreeze=p=>{out.gain.value=p||muted?0:.6;flm.gain.value=p||muted?0:1;if(isFilm()){if(p)cut();return}if(p){if(vs)try{vs.stop(0)}catch{}vs=null}else if(V&&V.a!=null)say(V.id,V.t)};
  A.onstatechange=()=>{if(A&&A.state==='interrupted'&&(mode==='play'||mode==='ask'))setP(true)};
- out=A.createGain();const cp=A.createDynamicsCompressor();out.connect(cp).connect(A.destination);
+ flm=A.createGain();flm.gain.value=muted?0:1;flm.connect(A.destination);out=A.createGain();const cp=A.createDynamicsCompressor();out.connect(cp).connect(A.destination);
  nb=A.createBuffer(1,A.sampleRate*3,A.sampleRate);const d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
  const s=A.createBufferSource();s.buffer=nb;s.loop=true;rf=A.createBiquadFilter();rf.type='lowpass';rf.frequency.value=2500;rg=A.createGain();rg.gain.value=0;s.connect(rf).connect(rg).connect(out);s.start();out.gain.value=muted?0:.6;/* inside the tap: old iPhones start silent otherwise */if(A.state!=='running')A.resume().catch(()=>{})}catch{/* half a sound system is worse than silence */A=null}}
 const amb=(v,f)=>{if(!A)return;rg.gain.setTargetAtTime(v,A.currentTime,.25);rf.frequency.setTargetAtTime(f,A.currentTime,.2)};
@@ -468,7 +470,7 @@ let VO={};
 let V=null,VB=null,vs=null,VQ,part=0,alive=0;
 function voices(){if(VQ||!A)return VQ;const e=CUR,c=new AbortController();let w;part=0;const beat=()=>{alive=performance.now();clearTimeout(w);w=setTimeout(()=>c.abort(),15000)};beat();return VQ=fetch(e.audio,{signal:c.signal,progress:beat}).then(async r=>{if(!r.ok)throw Error(r.status);if(!r.body){const x=await r.arrayBuffer();clearTimeout(w);part=100;alive=performance.now()+105000;return x}const R=r.body.getReader(),a=[],all=+r.headers.get('content-length');let got=0;for(;;){const x=await R.read();if(x.done)break;beat();a.push(x.value);got+=x.value.length;if(all&&CUR===e)part=Math.min(99,Math.round(got/all*100))}clearTimeout(w);/* now it is decoded: a weak phone needs time for that */part=100;alive=performance.now()+105000;return new Response(new Blob(a)).arrayBuffer()}).then(b=>new Promise((y,n)=>{/* a slow phone may finish after we gave up: the result is still good for the next tap */const p=A.decodeAudioData(b,x=>{if(CUR===e&&!VB)VB=x;y(x)},n);p&&p.catch&&p.catch(()=>{});/* a decoder that never answers must not block the next attempt */setTimeout(n,120000)})).then(b=>{if(CUR===e)VB=b}).catch(()=>{if(CUR===e)VQ=null})}
 function hush(){if(vs)try{vs.stop()}catch{}vs=null;V=null;$('cap').innerHTML=''}
-function say(id,late=0){hush();const v=VO[id];V={id,k:v.k,t:late,g:-1,i:-1,a:null};if(!VB||!A||late>v.d)return;const wait=Math.max(0,-late);late=Math.max(0,late);const n=vs=A.createBufferSource();n.buffer=VB;let q=n;
+function say(id,late=0){hush();const v=VO[id];V={id,k:v.k,t:late,g:-1,i:-1,a:null};if(!VB||!A||late>v.d||CUR.video)return;const wait=Math.max(0,-late);late=Math.max(0,late);const n=vs=A.createBufferSource();n.buffer=VB;let q=n;
  const go=A.createGain();go.gain.value=v.fx==='x'?2.2:v.k==='n'?2.1:1.6;
  if(v.fx){const h=A.createBiquadFilter(),l=A.createBiquadFilter();h.type='highpass';h.frequency.value=v.fx==='x'?420:260;l.type='lowpass';l.frequency.value=v.fx==='x'?2900:3900;q.connect(h).connect(l);q=l}
  q.connect(go).connect(out);
@@ -477,14 +479,38 @@ function say(id,late=0){hush();const v=VO[id];V={id,k:v.k,t:late,g:-1,i:-1,a:nul
 const venv=()=>V?(VO[V.id].e[Math.floor(V.t*25)]||0)/9:0;
 const TAGS={r:'NƏRMİN',u:'NURLANA',x:'NƏRMİN'};let TAG=TAGS;
 let ac=-1,an=0;
-function captions(dt){if(!V)return;const pn=performance.now();if(A&&A.currentTime!==ac){ac=A.currentTime;an=pn}/* some phones say 'running' while the sound clock stands still: the words must go on */
- if(V.a!=null&&A.state==='running'&&pn-Math.max(an,unp)<500){const x=A.currentTime-V.a;/* the sound came back late: the voice jumps to the words on the screen */if(V.t-x>.4)return say(V.id,V.t);V.t=Math.max(V.t,x)}else V.t+=dt;const v=VO[V.id];if(V.t>v.d+.35){V=null;$('cap').innerHTML='';return}
+function captions(dt){if(!V)return;const pn=performance.now();if(CUR.video){V.t+=dt;if(TR&&A.state==='running')V.t=fpos()-VO[V.id].o}else {if(A&&A.currentTime!==ac){ac=A.currentTime;an=pn}/* some phones say 'running' while the sound clock stands still: the words must go on */
+ if(V.a!=null&&A.state==='running'&&pn-Math.max(an,unp)<500){const x=A.currentTime-V.a;/* the sound came back late: the voice jumps to the words on the screen */if(V.t-x>.4)return say(V.id,V.t);V.t=Math.max(V.t,x)}else V.t+=dt}const v=VO[V.id];if(V.t>v.d+.35){V=null;$('cap').innerHTML='';return}
  let i=v.w.findLastIndex(w=>w[0]<=V.t+.04);if(i<0)return;const gi=v.w[i][2];
  if(gi!==V.g){V.g=gi;V.i=-1;$('cap').innerHTML=(v.k==='n'?'':`<small class="${v.fx==='x'?'x':v.k==='x'?'r':v.k}">${v.fx==='x'?'TELEFONDAKI SƏS':TAG[v.k]}</small>`)+v.w.map((w,j)=>w[2]===gi?`<span id="w${j}">${w[1]}</span>`:'').join(' ')}
  if(i!==V.i){$('cap').querySelector('.on')?.classList.remove('on');$('w'+i)?.classList.add('on');V.i=i}}
 
+/* ---------- film episodes: a silent video for the picture and one sound file (voices and effects mixed). The sound leads, the story clock follows it, the video is kept close to the clock.
+   In such an episode VO[..].o is also the moment of the line in the film ---------- */
+let FV=null,FQ=null,FB='',fpart=0,TR=null,TG=null,t0=0,fc=-1,fn=0,sk=-1e9,TL=[],END=0,FERR=0;
+const isFilm=()=>!!(CUR&&CUR.video),fpos=()=>mode==='ask'?END+12-tl:(TL[i]||0)+t;
+function reelEl(){if(FV)return FV;const v=FV=document.createElement('video');v.muted=true;v.defaultMuted=true;v.playsInline=true;for(const k of['muted','playsinline','webkit-playsinline'])v.setAttribute(k,'');v.preload='auto';v.tabIndex=-1;v.setAttribute('aria-hidden','true');v.style.cssText='position:absolute;left:0;top:0;width:2px;height:2px;opacity:.01;pointer-events:none;z-index:-1';$('stage').appendChild(v);return v}
+/* the whole file first: then nothing stops the film in the middle, and any place can be opened at once */
+function reel(){if(FQ||!isFilm())return FQ;const e=CUR,c=new AbortController();let w;fpart=0;FERR=0;const beat=()=>{alive=performance.now();clearTimeout(w);w=setTimeout(()=>c.abort(),15000)};beat();
+ return FQ=fetch(e.video,{signal:c.signal,progress:beat}).then(async r=>{if(!r.ok)throw Error(r.status);if(!r.body)return r.arrayBuffer();const R=r.body.getReader(),a=[],all=+r.headers.get('content-length')||e.size||0;let got=0;for(;;){const x=await R.read();if(x.done)break;beat();a.push(x.value);got+=x.value.length;if(all&&CUR===e)fpart=Math.min(99,Math.round(got/all*100))}return new Blob(a)}).then(b=>{clearTimeout(w);if(CUR!==e)return;fpart=100;alive=performance.now();
+  return new Promise((y,n)=>{const v=reelEl(),u=URL.createObjectURL(new Blob([b],{type:'video/mp4'})),k=setTimeout(()=>n(Error('video')),15000);v.onloadeddata=()=>{clearTimeout(k);v.onerror=null;if(FB)URL.revokeObjectURL(FB);FB=u;y()};v.onerror=()=>{clearTimeout(k);FERR=1;n(Error('video'))};v.src=u;v.load()})}).then(()=>{if(CUR===e)e.ready=1}).catch(()=>{clearTimeout(w);if(CUR===e)FQ=null})}
+const reelReady=()=>!isFilm()||!!CUR.ready;
+function dropReel(){cut();FQ=null;fpart=0;if(FV){FV.pause();FV.onerror=FV.onloadeddata=null;FV.removeAttribute('src');FV.load()}if(FB)URL.revokeObjectURL(FB);FB='';for(const e of EPISODES)e.ready=0}
+function reelPlay(){if(!FV||!reelReady())return;const p=FV.play();/* iPhone in the low power mode wants a touch: then the pause screen asks for it */p&&p.catch&&p.catch(x=>{if(x&&x.name==='NotAllowedError'&&mode==='play'&&!paused)setP(true)})}
+function cut(){if(TR){const n=TR,q=TG;TR=TG=null;try{q.gain.setTargetAtTime(0,A.currentTime,.06);n.stop(A.currentTime+.4)}catch{}}if(FV&&!FV.paused)FV.pause()}
+function track(p){const was=FV&&!FV.paused;if(TR)try{TG.gain.setTargetAtTime(0,A.currentTime,.02);TR.stop(A.currentTime+.15)}catch{}TR=TG=null;if(p<0)p=0;if(p>VB.duration-.1)return;const n=A.createBufferSource(),q=A.createGain();n.buffer=VB;q.gain.value=0;q.gain.setTargetAtTime(1,A.currentTime,.02);n.connect(q).connect(flm);n.start(0,p);TR=n;TG=q;t0=A.currentTime-p;return was}
+/* every frame: returns how far the story may go */
+function reelStep(dt){if(!isFilm()||!(mode==='play'&&seq===INTRO||mode==='ask'))return dt;const w=fpos()+dt,n=performance.now();
+ if(VB&&A&&A.state==='running'){if(A.currentTime!==fc){fc=A.currentTime;fn=n}
+  if(!TR||Math.abs(A.currentTime-t0-w)>.4){if(w<VB.duration-.1)track(w)}else if(mode==='play'&&n-fn<500)dt=Math.max(0,A.currentTime-t0-fpos())}
+ if(FV&&CUR.ready){if(mode==='ask'){if(!FV.paused)FV.pause();if(Math.abs(FV.currentTime-END)>.4&&!FV.seeking&&n-sk>500){sk=n;FV.currentTime=Math.max(0,END-.03)}}
+  else{const p=fpos()+dt,d=FV.currentTime-p;if(FV.paused&&!paused&&p<END-.05&&n-sk>120){sk=n;reelPlay()}
+   if(Math.abs(d)>.3){if(!FV.seeking&&n-sk>400){sk=n;FV.currentTime=Math.min(p,END-.03)}}else{const r=Math.abs(d)>.045?Math.max(.9,Math.min(1.1,1-d*.7)):1;if(Math.abs(FV.playbackRate-r)>.01)FV.playbackRate=r}}}
+ return dt}
+function film(){R(-40,-40,W+80,H+80,'#04080b');if(FV&&CUR&&CUR.ready&&FV.readyState>1&&FV.videoWidth)g.drawImage(FV,0,0,W,H)}
+
 /* ---------- episodes: a small file each, listed by tools/pack.py ---------- */
-const LIST=[{"id": 1, "title": "Otaq 4", "note": "Mərkəzdə cəmi üç otaq var.", "js": "ep/001-3efc6234.js"}],EPISODES=[],LIB={W,H,TAU,g,cl,ss,mix,rnd,R,RR,LG,glow,T,OS,cam,rain,woman,shade,facade,exterior,street,reception,corridor,journal,desk,chat,door4,black,NF,NB,UF,tone,noise,hand,lady,talk,room,portrait,mobile,receiver,runout,rainface,me:()=>me,past:n=>done_(me)[n]||null};
+const LIST=[{"id": 1, "title": "Üçüncü mərtəbə", "note": "Yağışlı gecə. Mərkəz bağlıdır.", "js": "ep/001-7aed1cd3.js"}],EPISODES=[],LIB={W,H,TAU,g,cl,ss,mix,rnd,R,RR,LG,glow,T,OS,cam,rain,woman,shade,facade,exterior,street,reception,corridor,journal,desk,chat,door4,black,NF,NB,UF,tone,noise,hand,lady,talk,room,portrait,mobile,receiver,runout,rainface,film,me:()=>me,past:n=>done_(me)[n]||null};
 window.EPISODE=(id,e)=>{const D=k=>e.VO[k].d,at=(k,n)=>e.VO[k].w[Math.min(n,e.VO[k].w.length-1)][0];e.id=id;e.build=()=>e.seq=e.story({...LIB,D,at});e.build();EPISODES.push(e)};
 const loading={},retry={};
 const loadEpisode=id=>loading[id]=loading[id]||new Promise((y,n)=>{const m=LIST.find(x=>x.id===id),c=document.createElement('script');let w;const bad=()=>{clearTimeout(w);delete loading[id];retry[id]=1;c.remove();n(Error('episode'))};w=setTimeout(bad,15000);c.src=(window.OLD?m.js.replace('ep/','old/'):m.js)+(retry[id]?'?r='+Date.now():'');c.onload=()=>{clearTimeout(w);const e=EPISODES.find(e=>e.id===id);e?y(e):bad()};c.onerror=bad;document.head.append(c)});
@@ -492,9 +518,9 @@ const loadAll=()=>Promise.all(LIST.map(x=>loadEpisode(x.id)));
 let CUR=null,turn=0;
 /* the story is built anew each time, so it can look at past(n): what this player chose in episode n */
 /* only the latest request counts: a slow first episode must not replace the one that is already playing */
-async function useEpisode(id){const my=++turn,e=await loadEpisode(id);if(my!==turn)return e;e.build();if(CUR!==e){hush();CUR=e;EP=id;VO=e.VO;TAG={...TAGS,...e.chars};VB=null;VQ=null;
+async function useEpisode(id){const my=++turn,e=await loadEpisode(id);if(my!==turn)return e;e.build();if(CUR!==e){hush();CUR=e;EP=id;VO=e.VO;TAG={...TAGS,...e.chars};VB=null;VQ=null;dropReel();
  document.querySelector('#ask h2').textContent=e.question;$('a').lastChild.data=e.choices.a;$('b').lastChild.data=e.choices.b}
- SEQ=e.seq;INTRO=SEQ.i;A_=SEQ.a;B_=SEQ.b;SIG=id+':'+e.rev;return e}
+ SEQ=e.seq;INTRO=SEQ.i;A_=SEQ.a;B_=SEQ.b;SIG=id+':'+e.rev;END=0;TL=INTRO.map(s=>{const x=END;END+=s.d;return x});return e}
 
 Object.assign(S,{low(){O(1.5,58,1.1,{to:33,a:.03});N(1.2,130,1,.8,{a:.05,to:60})},gasp(){N(.42,1300,1.3,1,{a:.3,to:2300})},static(){N(1.6,3400,.6,.16,{a:.2});for(let i=0;i<7;i++)N(.03,2600,1,.5,{at:Math.random()*1.4})},
  keys(){for(let i=0;i<9;i++)N(.05,5200+Math.random()*2500,14,1.1,{at:i*.05+Math.random()*.03})},thunder(){N(3.6,170,.5,1.5,{a:.12,to:50,type:'lowpass'})}});
@@ -505,13 +531,13 @@ let away=false;const gone=()=>away||document.hidden;window.appAway=x=>{if(away==
 let seq=null,i=0,t=0,ci=0,si=0,paused=false,muted=false,mode='start',pick='',tl=0,idle=0,prev=0,clock=0,unp=-1e9,aw=0;
 const show=m=>{mode=m;if(m==='ask')unp=performance.now();for(const k of['start','ask','end'])$(k).hidden=k!==m;$('bar').hidden=m==='start';$('pause').hidden=m==='end';$('menu').hidden=m!=='play'&&m!=='ask';if(m!=='play')$('stage').classList.remove('idle')};
 function shot(n){i=n;t=0;lastKeep=1;ci=si=0;const s=seq[i];s.snd=(s.snd||[]).sort((a,b)=>a[0]-b[0]);amb(...s.amb)}
-function play(q){enterGame();hush();seq=q;show('play');shot(0);setP(false)}
+function play(q){enterGame();hush();cut();seq=q;/* a film ends with the choice: the story goes on in the next episode */if(!q.length){i=0;t=0;setP(false);done();return}show('play');shot(0);setP(false)}
 /* the place where the player left: kept on this device, survives closing the game */
 let SEQ={},INTRO,A_,B_,SIG='',late=false,lastKeep=0,leaving=-1e9,wl=null;
 const forget=()=>store.set('mh-spot','');
 function keep(){if((mode!=='play'&&mode!=='ask')||!me)return;store.set('mh-spot',JSON.stringify({sig:SIG,who:me,mode,q:seq===INTRO?'i':seq===A_?'a':'b',i,t:+t.toFixed(3),tl:+tl.toFixed(2),pick,late,v:V&&V.t<VO[V.id].d?[V.id,+V.t.toFixed(3)]:null}))}
 function spot(){const s=store.json('mh-spot',null);if(!s||typeof s.sig!=='string'||s.who!==$('who').value||(s.who!==GUEST&&!tokenOf(s.who))||!/^[iab]$/.test(s.q))return null;s.ep=+s.sig.split(':')[0];return LIST.some(x=>x.id===s.ep)?s:null}
-function home(){picked=false;hush();kick=0;amb(.2,3000);show('start');setP(false);$('start').scrollTop=0;who();sync($('who').value);flush()}
+function home(){picked=false;hush();cut();kick=0;amb(.2,3000);show('start');setP(false);$('start').scrollTop=0;who();sync($('who').value);flush()}
 function toMenu(back){if(mode!=='play'&&mode!=='ask')return;keep();home();if(!back&&history.state?.g){leaving=performance.now();history.back()}}
 const enterGame=()=>{if(!history.state?.g)history.pushState({g:1},'')};
 /* the screen must not go dark while the story runs without touches */
@@ -519,21 +545,21 @@ let want=false;const awake=on=>{want=on;if(!navigator.wakeLock)return;if(on)navi
 function lock(b,on,text){busy=on;for(const k of['who','ep','go','cont','pin','newname'])$(k).disabled=on;if(on)b.textContent=text;else{$('cont').textContent='Davam et';goText()}}
 /* episode and voices must be here before the first frame */
 async function ready(id){const e2=$('err2');try{await useEpisode(id)}catch{e2.textContent='Seriya yüklənmədi. Yenidən cəhd et.';return false}
- if(A&&!VB){/* slow internet: wait as long as something still arrives and show how much; give up after 20 silent seconds */
-  const b=$('cont').hidden||$('go').textContent.includes('…')?$('go'):$('cont');alive=performance.now();let z;await Promise.race([voices(),new Promise(r=>{z=setInterval(()=>{if(part)b.textContent=part>99?'Səslər hazırlanır…':'Səslər yüklənir… '+part+'%';if(VB||performance.now()-alive>20000)r()},400)})]);clearInterval(z)}if(A&&!VB){e2.textContent='Səslər yüklənmədi. Yenidən cəhd et.';return false}return mode==='start'}
+ if(A&&!VB||isFilm()&&!CUR.ready){/* slow internet: wait as long as something still arrives and show how much; give up after 20 silent seconds */
+  const b=$('cont').hidden||$('go').textContent.includes('…')?$('go'):$('cont');alive=performance.now();let z;await Promise.race([Promise.all([A&&!VB?voices():0,reel()]),new Promise(r=>{z=setInterval(()=>{if(isFilm()&&!CUR.ready)b.textContent=fpart>99?'Video hazırlanır…':'Video yüklənir… '+fpart+'%';else if(part)b.textContent=part>99?'Səslər hazırlanır…':'Səslər yüklənir… '+part+'%';if((VB||!A)&&reelReady()||performance.now()-alive>20000)r()},400)})]);clearInterval(z)}if(A&&!VB){e2.textContent='Səslər yüklənmədi. Yenidən cəhd et.';return false}if(isFilm()&&!CUR.ready){e2.textContent=FERR?'Video bu cihazda açılmır. Tətbiqi və ya brauzeri yenilə.':'Video yüklənmədi. Yenidən cəhd et.';return false}return mode==='start'}
 async function goOn(){const s=spot(),b=$('cont');if(!s||busy||performance.now()-leaving<300)return;audio();$('err2').textContent='';lock(b,true,'Səslər yüklənir…');let ok=false;me=s.who;try{ok=await ready(s.ep)}finally{lock(b,false)}if(!ok)return;
- me=s.who;token=tokenOf(me)||'';pick=s.pick;late=!!s.late;hush();enterGame();seq=SEQ[s.q];
+ me=s.who;token=tokenOf(me)||'';pick=s.pick;late=!!s.late;hush();cut();enterGame();seq=SEQ[s.q];
  /* the episode was edited since: go on from the beginning of the same shot */
  const same=s.sig===SIG&&s.i<seq.length;shot(Math.min(s.i,seq.length-1));t=same?s.t:0;const q=seq[i];if(same){while(si<q.snd.length&&q.snd[si][0]<=t)si++;while(q.vo&&ci<q.vo.length&&q.vo[ci][0]<=t)ci++}
  if(s.mode==='ask'&&seq===INTRO){tl=Math.max(s.tl,5);hb=0;i=seq.length-1;t=seq[i].d;show('ask');$('ask').focus({preventScroll:true})}else show('play');if(same&&s.v&&VO[s.v[0]])say(s.v[0],s.v[1]);setP(false)}
-function setP(p){const g=mode==='play'||mode==='ask';if(!p&&g&&gone())p=true;if(!p){aw=performance.now();if(paused)unp=aw}paused=p;$('hold').hidden=!p||!g;$('stage').classList.toggle('held',mode==='ask');if(p)$('stage').classList.remove('idle');$('pi').setAttribute('d',p?'M8 5l11 7-11 7z':'M8 5v14M16 5v14');if(A)(p||document.hidden?A.suspend():A.resume()).catch(()=>{});awake(!p&&g)}
+function setP(p){const g=mode==='play'||mode==='ask';if(!p&&g&&gone())p=true;if(!p){aw=performance.now();if(paused)unp=aw}paused=p;if(FV&&isFilm()){if(p)FV.pause();else if(mode==='play'&&seq===INTRO)reelPlay()}$('hold').hidden=!p||!g;$('stage').classList.toggle('held',mode==='ask');if(p)$('stage').classList.remove('idle');$('pi').setAttribute('d',p?'M8 5l11 7-11 7z':'M8 5v14M16 5v14');if(A)(p||document.hidden?A.suspend():A.resume()).catch(()=>{});awake(!p&&g)}
 function choose(k,timeout){if(mode!=='ask'||paused||(!timeout&&performance.now()-unp<400))return;pick=k;late=!!timeout;saved=null;
  if(token&&!timeout&&!done_(me)[EP]){if(!pend().some(v=>v.who===me&&v.ep===EP))setPend([...pend(),{who:me,ep:EP,k,tok:token}]);setDone(me,{[EP]:k})}else if(!token&&me===GUEST&&!timeout)setDone(me,{[EP]:k});
  if(token)saved=flush();play(k==='a'?A_:B_)}
-function done(){if(seq===INTRO){show('ask');tl=12;hb=0;say(CUR.ask);$('ask').focus({preventScroll:true})}else{forget();if(!seen_(me).includes(EP))store.set('mh-seen',JSON.stringify({...store.json('mh-seen',{}),[me]:[...seen_(me),EP]}));hush();show('end');awake(false);amb(.12,900);$('ch').textContent=CUR.ends[pick];$('next').hidden=!LIST.some(x=>x.id>EP);$('other').className=$('next').hidden?'go':'alt';$('end').scrollTop=0;results()}}
+function done(){if(seq===INTRO){show('ask');tl=12;hb=0;say(CUR.ask);$('ask').focus({preventScroll:true})}else{cut();forget();if(!seen_(me).includes(EP))store.set('mh-seen',JSON.stringify({...store.json('mh-seen',{}),[me]:[...seen_(me),EP]}));hush();show('end');awake(false);amb(.12,900);$('ch').textContent=CUR.ends[pick];$('next').hidden=!LIST.some(x=>x.id>EP);$('other').hidden=!A_.length;$('again').className=$('next').hidden&&!A_.length?'go':'alt';$('other').className=$('next').hidden?'go':'alt';$('end').scrollTop=0;results()}}
 /* on a slow phone the next frame may come after the beginning of a voice: order it ahead of time, so that no first word is cut */
 function cue(dt,live){const s=seq[i],ahead=dt>.05?Math.min(dt,.6):0;while(s.vo&&ci<s.vo.length&&s.vo[ci][0]<=t+ahead){const v=s.vo[ci++],x=t-v[0];say(v[1],live&&x>.02&&x<.3?0:x)}}
-function step(dt,live){clock+=dt;kick=Math.max(0,kick-dt*2.2);captions(dt);
+function step(dt,live){dt=reelStep(dt);clock+=dt;kick=Math.max(0,kick-dt*2.2);captions(dt);
  if(mode==='play'){t+=dt;const s=seq[i];while(si<s.snd.length&&s.snd[si][0]<=t)S[s.snd[si++][1]]();cue(dt,live);if(t>=s.d){const x=t-s.d;if(i+1<seq.length){shot(i+1);if(x>.05)t=Math.min(x,seq[i].d*.5);cue(dt,live)}else done()}}
  else if(mode==='ask'){tl-=dt;hb-=dt;if(hb<0){S.heart();hb=mix(.45,1,cl(tl/12))}$('tm').firstChild.style.transform=`scaleX(${cl(tl/12)})`;if(tl<=0)choose(CUR.timeout,true)}else idle+=dt;if(lastKeep){lastKeep=0;keep()}}
 function fit(){const r=C.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);const q=Math.min(1,1800/(r.height*d||1)),k=Math.min(1,Math.max([1,.75,.5][low],360/(r.width*d*q||1))),w=Math.round(r.width*d*q*k),h=Math.round(r.height*d*q*k);if(C.width!==w||C.height!==h){C.width=w;C.height=h}
@@ -575,7 +601,7 @@ $('next').onclick=()=>{const x=LIST.find(x=>x.id>EP);home();$('ep').value=x.id;p
 $('menu').onclick=()=>toMenu();$('cont').onclick=goOn;
 /* our own step back can arrive after the game was started again: then stay in the game */
 addEventListener('popstate',()=>{const ours=performance.now()-leaving<2000;leaving=-1e9;if(ours){if(mode==='play'||mode==='ask')enterGame()}else if(mode==='end')home();else toMenu(true)});addEventListener('pagehide',()=>{keep();if(mode==='play'||mode==='ask')setP(true);else A?.suspend()});addEventListener('pageshow',e=>{if(e.persisted&&(mode==='start'||mode==='end'))A?.resume()});
-$('pause').onclick=()=>setP(!paused);$('hold').onclick=()=>setP(false);$('mute').onclick=e=>{if(e.detail)$('mute').blur();muted=!muted;$('mute').setAttribute('aria-pressed',muted);$('wav').style.display=muted?'none':'';if(A)out.gain.value=muted?0:.6};
+$('pause').onclick=()=>setP(!paused);$('hold').onclick=()=>setP(false);$('mute').onclick=e=>{if(e.detail)$('mute').blur();muted=!muted;$('mute').setAttribute('aria-pressed',muted);$('wav').style.display=muted?'none':'';if(A){out.gain.value=muted?0:.6;flm.gain.value=muted?0:1}};
 {const root=document.documentElement,full=()=>{document.fullscreenElement?document.exitFullscreen():root.requestFullscreen?.().catch(()=>{})};
  if(document.fullscreenEnabled&&matchMedia('(hover:hover) and (pointer:fine)').matches)$('full').hidden=false;$('full').onclick=e=>{if(e.detail)$('full').blur();full()};
  const wake=()=>{mv=performance.now();$('stage').classList.remove('idle')};addEventListener('pointermove',wake);addEventListener('pointerdown',wake);

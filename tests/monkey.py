@@ -8,8 +8,8 @@
 import asyncio,json,os,re,sys,time
 from playwright.async_api import async_playwright
 ROOT=os.environ.get('GAME') or os.path.join(os.path.dirname(os.path.abspath(__file__)),'..')
-HTML=open(ROOT+'/index.html').read();VO=json.load(open(ROOT+'/episodes/001/vo.json'))
-E1=open(ROOT+'/episodes/001/story.js').read().replace('@AUDIO@','ep/m1.mp3').replace('@VO@',json.dumps(VO,ensure_ascii=False))
+HTML=open(ROOT+'/index.html').read();FX=os.path.join(os.path.dirname(os.path.abspath(__file__)),'fixture');VO=json.load(open(FX+'/vo.json'))
+E1=open(FX+'/story.js').read().replace('@AUDIO@','ep/m1.mp3').replace('@VO@',json.dumps(VO,ensure_ascii=False))
 def extra(n):
     """короткая серия для проверки переходов: вторая помнит выбор первой"""
     v={k+str(n):VO[k] for k in('n6','r2','n7','b4','u2','n8')}

@@ -2,7 +2,7 @@
 """Mərkəz Horror: automatic check, run before every publish.   python3 tests/check.py [folder with index.html]
 Exit code 0 = may be published, 1 = something is broken. Never touches the live database: every server reply is a stub.
 FAIL blocks publishing, WARN is only shown. Needs: pip install playwright && playwright install chromium"""
-import asyncio, http.server, itertools, json, os, re, signal, subprocess, sys, threading, time
+import asyncio, http.server, itertools, json, os, re, signal, subprocess, sys, tempfile, threading, time
 from playwright.async_api import async_playwright
 
 ROOT = os.path.abspath(next((a for a in sys.argv[1:] if a[0] != '-'), None) or os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
@@ -60,9 +60,9 @@ DATA = r"""async([e0,sound])=>{ // integrity of one episode: voices, words, shot
  const T=__T,e=T.eps()[e0],F=[],W=[],VO=e.VO,n=x=>typeof x==='number'&&Number.isFinite(x);await T.use(e);
  for(const k of['rev','title','note','question','ask'])if(typeof e[k]!=='string'||!e[k])F.push(k+' is missing');
  for(const[k,x,m]of[['title',e.title,40],['note',e.note,90],['question',e.question,60],['choices.a',e.choices?.a,60],['choices.b',e.choices?.b,60],['ends.a',e.ends?.a,90],['ends.b',e.ends?.b,90]])if(typeof x!=='string'||!x)F.push(k+' is missing');else if(x.length>m)F.push(k+` has ${x.length} letters, the limit is ${m}`);
- if(!/^[ab]$/.test(e.timeout))F.push('timeout must be a or b');for(const q of['i','a','b'])if(!e.seq[q])F.push('sequence '+q+' is missing');
+ if(!/^[ab]$/.test(e.timeout))F.push('timeout must be a or b');const film=!!e.video;/* a film: the picture and the sound are ready files, the story ends with the choice */if(film&&T.list&&!e.video.startsWith('ep/'+String(e.id).padStart(3,'0')+'-'))F.push('video file of another episode: '+e.video);for(const q of['i','a','b'])if(!e.seq[q])F.push('sequence '+q+' is missing');
  const me0=e.choices||{},en=e.ends||{};if(me0.a&&me0.a===me0.b)F.push('both choices have the same text');for(const q of['a','b'])if(en[q]&&!en[q].startsWith(q.toUpperCase()+': '))F.push(`ends.${q} must start with "${q.toUpperCase()}: "`);
- const pic=q=>JSON.stringify((e.seq[q]||[]).map(s=>[s.d,s.vo,String(s.draw)]));if(e.seq.a&&pic('a')===pic('b'))F.push('both endings are the same');
+ const pic=q=>JSON.stringify((e.seq[q]||[]).map(s=>[s.d,s.vo,String(s.draw)]));if(e.seq.a&&(e.seq.a.length||!film)&&pic('a')===pic('b'))F.push('both endings are the same');
  for(const k in e.chars||{})if(/^[nrux]$/.test(k))F.push(`chars.${k}: the letters n, r, u, x are taken, give the new character another one`);
  if(VO[e.ask]&&VO[e.ask].d>11)F.push('the question is read for '+VO[e.ask].d+' s, but there are only 12 s to choose');
  const li=T.list&&T.list().find(x=>x.id===e.id);if(li&&(li.title!==e.title||li.note!==e.note))F.push('title or note in LIST is not the one in the story');
@@ -78,7 +78,7 @@ DATA = r"""async([e0,sound])=>{ // integrity of one episode: voices, words, shot
   if(!v.w?.length)F.push(p+'no words');v.w.forEach((w,j)=>{if(!n(w[0])||w[0]<0||w[0]>=v.d)F.push(p+'word "'+w[1]+'" starts outside the line');if(j&&(w[0]<=v.w[j-1][0]))F.push(p+'word "'+w[1]+'" is not later than the word before');if(j&&(w[2]<v.w[j-1][2]||w[2]>v.w[j-1][2]+1))F.push(p+'caption numbers jump at "'+w[1]+'"')});
   if(!/^[0-9]*$/.test(v.e)||Math.abs(v.e.length-v.d*25)>2)F.push(p+'loudness row does not match the length')}
  const late={};for(const q in e.seq)if(!/^[iab]$/.test(q))F.push('unknown sequence '+q);
- for(const[q,seq]of Object.entries(e.seq)){if(!Array.isArray(seq)||!seq.length){F.push('sequence '+q+' is empty');continue}
+ for(const[q,seq]of Object.entries(e.seq)){if(film&&q!=='i'&&Array.isArray(seq)&&!seq.length)continue;if(!Array.isArray(seq)||!seq.length){F.push('sequence '+q+' is empty');continue}
   let at0=0;const line=[];
   seq.forEach((s,k)=>{const p=`shot ${q}${k}: `;
    if(!n(s.d)||s.d<=0)F.push(p+'length is '+s.d);if(typeof s.draw!=='function')F.push(p+'no draw()');
@@ -92,7 +92,7 @@ DATA = r"""async([e0,sound])=>{ // integrity of one episode: voices, words, shot
  say[e.ask]=1;for(const id in VO)if(!say[id])F.push('voice '+id+' is never used: a line is lost (or ask names the wrong one)');if(!VO[e.ask])F.push('voice of the question is missing');
  // sound file against VO
  if(sound)try{const r=await fetch(e.audio);if(!r.ok)throw Error('HTTP '+r.status);const raw=await r.arrayBuffer(),mb=raw.byteLength/1048576,b=await new OfflineAudioContext(1,1,16000).decodeAudioData(raw),y=b.getChannelData(0),sr=b.sampleRate;
-  if(mb>2)W.push('sound file is '+mb.toFixed(1)+' MB');W.info=`${mb.toFixed(2)} MB, ${b.duration.toFixed(1)} s, ${(b.duration*48000*4*b.numberOfChannels/1048576).toFixed(1)} MB in memory`;
+  if(mb>(film?4:2))W.push('sound file is '+mb.toFixed(1)+' MB');W.info=`${mb.toFixed(2)} MB, ${b.duration.toFixed(1)} s, ${(b.duration*48000*4*b.numberOfChannels/1048576).toFixed(1)} MB in memory`;
   const rms=(a,z)=>{let s=0;a=a|0;z=Math.min(z|0,y.length);for(let i=a;i<z;i++)s+=y[i]*y[i];return Math.sqrt(s/Math.max(1,z-a))};
   for(const[id,v]of Object.entries(VO)){if(v.o+v.d>b.duration+.02){F.push(`voice ${id} ends at ${(v.o+v.d).toFixed(2)} s, the sound file has ${b.duration.toFixed(2)} s`);continue}
    const E=[...v.e].map(Number),R=E.map((_,i)=>rms((v.o+i/25)*sr,(v.o+(i+1)/25)*sr)),m=a=>a.reduce((x,z)=>x+z,0)/a.length,me=m(E),mr=m(R);let c=0,p=0,q=0;E.forEach((x,i)=>{c+=(x-me)*(R[i]-mr);p+=(x-me)**2;q+=(R[i]-mr)**2});const k=c/Math.sqrt(p*q||1);
@@ -116,7 +116,7 @@ RENDER = r"""async([e0,dense])=>{ // every shot at many moments, no exception, n
 
 WATCH = r"""async e0=>{ // watches the whole episode with a fast clock: every word must light up once
  const T=__T,e=T.eps()[e0],F=[];await T.use(e);const cap=document.getElementById('cap'),lit={};T.setPaused(true);T.setMe('Test');
- for(const[q,seq]of Object.entries(e.seq)){T.setSeq(seq);T.show('play');T.shot(0);T.setPick(q);let n=0,lim=seq.reduce((a,s)=>a+s.d,0)+20;
+ for(const[q,seq]of Object.entries(e.seq)){if(!seq.length&&e.video)continue;T.setSeq(seq);T.show('play');T.shot(0);T.setPick(q);let n=0,lim=seq.reduce((a,s)=>a+s.d,0)+20;
   try{while(T.st().mode==='play'&&n++<lim*50){T.step(1/50);const id=T.st().V,o=cap.querySelector('.on');if(id&&o)(lit[id]??=new Set).add(+o.id.slice(1))}}catch(x){F.push(`playing ${q}, shot ${T.st().i}: ${x.message}`)}
   if(T.st().mode==='play')F.push('sequence '+q+' never ends');const want=q==='i'?'ask':'end';if(T.st().mode!==want)F.push(`after ${q} the screen is ${T.st().mode}, not ${want}`);
   if(q==='i')for(let k=0;k<250&&T.st().mode==='ask';k++){T.step(1/50);const id=T.st().V,o=cap.querySelector('.on');if(id&&o)(lit[id]??=new Set).add(+o.id.slice(1))}
@@ -158,6 +158,17 @@ def static_checks():
             if re.search(r'\.(mp3|m4a|ogg|wav|opus)$', f) and rel not in listed and rel != 'vo.mp3' and not re.match(r'(ep|episodes|voice)/', rel): fail(f'sound file {rel} belongs to no episode (music is not allowed)')
             if re.search(r'\.(jks|keystore)$|^pass\.txt$', f): fail(f'secret file {rel} in the site folder')
             if f.endswith('.js'): s += open(p, encoding='utf-8').read()
+    for x in json.loads(re.search(r'const LIST=(\[.*?\]),EPISODES', open(os.path.join(ROOT, 'index.html'), encoding='utf-8').read(), re.S)[1]):
+        t = open(os.path.join(ROOT, x['js']), encoding='utf-8').read(); q = re.search(r"video:'([^']+)'", t)
+        if not q: continue
+        if not os.path.isfile(os.path.join(ROOT, q[1])): fail(f"episode {x['id']}: video file {q[1]} is missing"); continue
+        i = json.loads(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'stream=codec_name,codec_type,pix_fmt,width,height,duration,profile', '-of', 'json', os.path.join(ROOT, q[1])], capture_output=True, text=True).stdout or '{}').get('streams', []); w = f"episode {x['id']}: video "
+        if len(i) != 1 or i[0].get('codec_name') != 'h264' or i[0].get('pix_fmt') != 'yuv420p': fail(w + f'must be one H.264 yuv420p picture without sound, it has {i}'); continue
+        ln = sum(float(d) for d in re.findall(r'\{d:([\d.]+),', t))
+        if abs(float(i[0]['duration']) - ln) > .2: fail(w + f"lasts {i[0]['duration']} s, the shots {ln:.2f} s")
+        h = open(os.path.join(ROOT, q[1]), 'rb').read(2 ** 20)
+        if h.find(b'moov') < 0 or 0 < h.find(b'mdat') < h.find(b'moov'): fail(w + 'the index is at the end of the file: encode with -movflags +faststart')
+        if os.path.getsize(os.path.join(ROOT, q[1])) > 60e6: fail(w + 'is over 60 MB')
     if total > 700e6: fail(f'the site is {total / 1e6:.0f} MB, GitHub Pages allows 1 GB')
     return s
 
@@ -189,12 +200,20 @@ async def main():
         if h.startswith(U): await r.fallback()
         elif re.match(r'https://fonts\.(googleapis|gstatic)\.com/', h): await r.continue_()
         else: fail('the page asks a foreign address: ' + h[:90]); await r.abort()
-    n = 0; deep = []
+    n = 0; deep = []; small = {}   # the test browser has no H.264: the same picture, small, in VP9, made beforehand
+    for f in sorted(os.listdir(os.path.join(ROOT, 'ep')), reverse=True):
+        if f.endswith('.mp4') and len(small) < 6:
+            o = tempfile.mkdtemp() + '/v.mp4'; BEAT[0] = time.time(); subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', os.path.join(ROOT, 'ep', f), '-vf', 'scale=144:-2,fps=12', '-c:v', 'libvpx-vp9', '-deadline', 'realtime', '-cpu-used', '8', '-b:v', '150k', o], check=True); small[f] = open(o, 'rb').read()
+    if small: stage(f'{len(small)} films prepared for the test browser')
+    async def film(r):
+        f = r.request.url.rsplit('/', 1)[-1].split('?')[0]
+        if f not in small: return await r.fulfill(body=next(iter(small.values()), b''), content_type='video/mp4')
+        await r.fulfill(body=small[f], content_type='video/mp4')
     async with async_playwright() as p:
         b = await p.chromium.launch(args=['--autoplay-policy=no-user-gesture-required', '--mute-audio'])
         async def new(w, h):
             c = await b.new_context(viewport={'width': w, 'height': h}); BEAT[0] = time.time(); await c.add_init_script(PROBE); g = await c.new_page()
-            await g.route('**/*', outside); await g.route(re.compile(r'supabase\.co/'), server); await g.route(re.compile(re.escape(U) + r'(index\.html)?(\?.*)?$'), page_)
+            await g.route('**/*', outside); await g.route(re.compile(r'/ep/.*\.mp4'), film); await g.route(re.compile(r'supabase\.co/'), server); await g.route(re.compile(re.escape(U) + r'(index\.html)?(\?.*)?$'), page_)
             g.on('pageerror', lambda e: fail('page error: ' + str(e)[:200])); g.on('console', lambda m: fail('console error: ' + m.text[:200]) if m.type == 'error' and 'fonts.g' not in (m.location or {}).get('url', '') else None)
             await g.goto(U)
             try: await g.wait_for_function('window.__T', timeout=25000)
@@ -279,7 +298,11 @@ async def main():
             await g.wait_for_timeout(200); a = await st()
             if a['q'] != 'a': fail(f'choice A leads to {a}')
             if a['V'] and a['V'] == await g.evaluate('k=>__T.eps()[k].ask', k): fail('the voice of the question goes on after the choice')
-            for q, nxt in (('a', '#other'), ('b', None)):
+            if await g.evaluate('k=>!__T.eps()[k].seq.a.length', k):   # a film: the end screen at once
+                await g.wait_for_selector('#end', state='visible'); await g.wait_for_selector('#res', state='visible')
+                if await g.is_visible('#other'): fail('«Digər seçimə bax» is offered, but there is nothing to see')
+                if 'BAŞQA' in await g.inner_text('#res'): fail('results of another episode are shown')
+            for q, nxt in () if await g.evaluate('k=>!__T.eps()[k].seq.a.length', k) else (('a', '#other'), ('b', None)):
                 await g.evaluate('([k,q])=>{const s=__T.eps()[k].seq[q];otaq.at(q,s.length-1,.1);__T.setPaused(false);__T.step(s.at(-1).d)}', [k, q]); await g.wait_for_selector('#end', state='visible'); await g.wait_for_selector('#res', state='visible')
                 if 'BAŞQA' in await g.inner_text('#res'): fail('results of another episode are shown')
                 if nxt: await g.click(nxt); await g.wait_for_timeout(200); a = await st(); a['q'] == 'b' or fail(f'«Digər seçimə bax» leads to {a}')

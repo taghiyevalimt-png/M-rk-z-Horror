@@ -51,12 +51,15 @@ class Server:
         await r.fulfill(status=200,headers=cors,content_type='application/json',body=json.dumps(o))
 HIDE="v=>{Object.defineProperty(document,'hidden',{value:v,configurable:true});document.dispatchEvent(new Event('visibilitychange'))}"
 import shutil,subprocess,tempfile
+sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)));import fixture
 def one():
-    """копия игры только с серией 001: проверки не зависят от того, сколько серий уже вышло"""
-    c=tempfile.mkdtemp()+'/x';shutil.copytree(ROOT,c,ignore=lambda d,f:[x for x in f if x in('.git','android','voice','node_modules') or x.endswith('.apk') or os.path.basename(d) in('episodes','ep') and not x.startswith('001')])
-    subprocess.run([sys.executable,c+'/tools/pack.py'],check=True,stdout=subprocess.DEVNULL);return c
+    """копия игры с одной тестовой серией (tests/fixture): проверки не зависят от того, какие серии вышли"""
+    c=tempfile.mkdtemp()+'/x';shutil.copytree(ROOT,c,ignore=lambda d,f:[x for x in f if x in('.git','android','voice','node_modules') or x.endswith('.apk') or os.path.basename(d) in('episodes','ep')])
+    fixture.put(c)
+    if os.path.isdir(ROOT+'/tools/node_modules'):os.symlink(os.path.abspath(ROOT+'/tools/node_modules'),c+'/tools/node_modules')
+    subprocess.run([sys.executable,c+'/tools/old.py'],check=True,stdout=subprocess.DEVNULL);return c
 def two():
-    d=tempfile.mkdtemp();c=d+'/x';shutil.copytree(ONE,c);V=json.load(open(c+'/episodes/001/vo.json'));e=c+'/episodes/002';os.makedirs(e)
+    d=tempfile.mkdtemp();c=d+'/x';shutil.copytree(ONE,c,symlinks=True);V=json.load(open(c+'/episodes/001/vo.json'));e=c+'/episodes/002';os.makedirs(e)
     ids=['n6','r2','n7','b4','u2','n8'];o=0;V2={};ff=[]
     for k,x in enumerate(ids):
         v=dict(V[x]);ff.append(f"[0]atrim={v['o']}:{v['o']+v['d']},asetpts=PTS-STARTPTS,apad=pad_dur=0.25[p{k}]");v['o']=round(o,3);o+=v['d']+.25;V2[x]=v
@@ -69,7 +72,6 @@ return{i:[{d:D('n6')+.9,amb:[.05,300],vo:[[.4,'n6']],draw:door4},{d:D('r2')+.8,a
 """)
     e3=c+'/episodes/003';shutil.copytree(e,e3);x=open(e3+'/story.js').read().replace('EPISODE(2,','EPISODE(3,').replace("title:'Qapı'","title:'Pilləkən'");open(e3+'/story.js','w').write(x)
     subprocess.run([sys.executable,c+'/tools/pack.py'],check=True,stdout=subprocess.DEVNULL)
-    if os.path.isdir(ROOT+'/tools/node_modules'):os.symlink(os.path.abspath(ROOT+'/tools/node_modules'),c+'/tools/node_modules')
     subprocess.run([sys.executable,c+'/tools/old.py'],check=True,stdout=subprocess.DEVNULL);return c
 async def main():
   global U,ONE
@@ -137,7 +139,7 @@ async def main():
     g=await phone(s);g.on('console',lambda m:0);await login(g);await start(g);await g.evaluate("otaq.at('i',4,.2)");await g.evaluate("()=>{const P=CanvasRenderingContext2D.prototype,o=P.bezierCurveTo;let k=0;P.bezierCurveTo=function(...a){if(k++<14)throw Error('test');return o.apply(this,a)}}");await g.click('#pause');await g.wait_for_timeout(1500);await g.click('#menu');v=await g.evaluate("JSON.parse(localStorage.getItem('mh-spot'))");ok('ошибка в кадре не останавливает игру',v['i']>=5,v);await g.context.close()
     # --- правка серии и чужое место
     g=await phone(s);await login(g);await start(g);await g.click('#menu');await g.evaluate("localStorage.setItem('mh-spot',JSON.stringify({sig:'1:old',who:'Test Bir',mode:'play',q:'i',i:99,t:3,tl:0,pick:'',v:['zzz',1]}))");await g.reload();await g.wait_for_selector('#cont:not([hidden])');await g.click('#cont');await g.wait_for_selector('#menu:not([hidden])');ok('серию изменили: «Davam et» не ломается',True)
-    await g.click('#menu');await g.evaluate("localStorage.setItem('mh-spot',JSON.stringify({sig:'1:18-7-9',who:'Test Bir',mode:'play',q:'i',i:3,t:2,tl:0,pick:'',v:['r1',1.7]}))");await g.reload();await g.wait_for_selector('#cont:not([hidden])');await g.click('#cont');await g.wait_for_selector('#menu:not([hidden])');await g.click('#menu');v=await g.evaluate("JSON.parse(localStorage.getItem('mh-spot'))");ok('место, сохранённое вчерашней версией, подходит',v['i']==3 and v['t']>=2,v);await g.context.close()
+    await g.click('#menu');await g.evaluate("localStorage.setItem('mh-spot',JSON.stringify({sig:'1:t1',who:'Test Bir',mode:'play',q:'i',i:3,t:2,tl:0,pick:'',v:['r1',1.7]}))");await g.reload();await g.wait_for_selector('#cont:not([hidden])');await g.click('#cont');await g.wait_for_selector('#menu:not([hidden])');await g.click('#menu');v=await g.evaluate("JSON.parse(localStorage.getItem('mh-spot'))");ok('место, сохранённое вчерашней версией, подходит',v['i']==3 and v['t']>=2,v);await g.context.close()
     # --- синхронность голоса и субтитров, экран итогов
     g=await phone(s);await login(g);await start(g);await g.evaluate("otaq.at('i',3,.31)");await g.click('#pause');await g.wait_for_timeout(500);await g.evaluate("()=>{const e=performance.now()+1500;while(performance.now()<e);}");await g.wait_for_timeout(300);await g.click('#menu');v=await g.evaluate("JSON.parse(localStorage.getItem('mh-spot'))");ok('после рывка субтитры догоняют голос',v['v'] and v['v'][1]>2.1,v);await g.context.close()
     for w,h in((360,640),(390,844),(844,390),(1024,768)):
@@ -172,8 +174,8 @@ async def main():
     s=Server();g=await phone(s);await login(g);s.gone.add('Test Bir');await g.click('#go');await g.wait_for_function("err2.textContent");ok('имя убрали, пока список открыт: список обновился','Test Bir' not in await g.evaluate("document.getElementById('who').textContent") and 'siyahıda' in await g.inner_text('#err2'));await g.context.close()
     s=Server();s.code='merkezi';g=await phone(s);await g.goto(U);await g.fill('#code',' MƏRKƏZİ');await g.click('#enter');await g.wait_for_function("err.textContent||pickme.hidden===false");ok('код большими азербайджанскими буквами подходит',await g.is_visible('#who'));await g.context.close()
     # --- звук и обновление: то, что ломается незаметно
-    SPY="window.PL=[];const os=AudioBufferSourceNode.prototype.start;AudioBufferSourceNode.prototype.start=function(w,o,d){if(this.buffer&&this.buffer.duration>20)PL.push([o,d]);return os.apply(this,arguments)};window.AN=null;const oc=AudioNode.prototype.connect;AudioNode.prototype.connect=function(n,...a){if(n===this.context.destination){AN=this.context.createAnalyser();oc.call(this,AN)}return oc.call(this,n,...a)};window.LOUD=async ms=>{let m=0;const b=new Float32Array(2048),e=performance.now()+ms;while(performance.now()<e){AN.getFloatTimeDomainData(b);for(const x of b)m=Math.max(m,Math.abs(x));await new Promise(r=>setTimeout(r,30))}return m}"
-    VOI=json.load(open(ROOT+'/episodes/001/vo.json'));g=await phone(Server(),init=SPY);await login(g,'Qonaq');await start(g);await g.evaluate("PL.length=0;otaq.at('i',3,.25)");await g.click('#pause');await g.wait_for_timeout(300);x=await g.evaluate('PL');ok('голос берётся из своего места файла',len(x)==1 and abs(x[0][0]-VOI['r1']['o'])<.2,x)
+    SPY="window.PL=[];const os=AudioBufferSourceNode.prototype.start;AudioBufferSourceNode.prototype.start=function(w,o,d){if(this.buffer&&this.buffer.duration>20)PL.push([o,d]);return os.apply(this,arguments)};window.AN=null;const oc=AudioNode.prototype.connect;AudioNode.prototype.connect=function(n,...a){if(n===this.context.destination){if(!AN||AN.context!==this.context)AN=this.context.createAnalyser();oc.call(this,AN)}return oc.call(this,n,...a)};window.LOUD=async ms=>{let m=0;const b=new Float32Array(2048),e=performance.now()+ms;while(performance.now()<e){AN.getFloatTimeDomainData(b);for(const x of b)m=Math.max(m,Math.abs(x));await new Promise(r=>setTimeout(r,30))}return m}"
+    VOI=json.load(open(ONE+'/episodes/001/vo.json'));g=await phone(Server(),init=SPY);await login(g,'Qonaq');await start(g);await g.evaluate("PL.length=0;otaq.at('i',3,.25)");await g.click('#pause');await g.wait_for_timeout(300);x=await g.evaluate('PL');ok('голос берётся из своего места файла',len(x)==1 and abs(x[0][0]-VOI['r1']['o'])<.2,x)
     v=await g.evaluate('LOUD(900)');ok('голос слышно',v>.05,v);await g.click('#mute');await g.wait_for_timeout(200);v=await g.evaluate('LOUD(500)');ok('кнопка звука выключает звук',v<.002,v);await g.click('#mute');await g.evaluate("otaq.at('i',1,.31)");await g.click('#pause');v=await g.evaluate('LOUD(900)');ok('шёпот рассказчика слышно',v>.2,v);await g.evaluate("otaq.at('i',9,0)");await g.click('#pause');v=await g.evaluate('LOUD(500)');ok('эффекты слышно',v>.05,v);await g.context.close()
     s=Server();g=await phone(s);await login(g);await start(g);await ask(g);await g.click('#b');await g.wait_for_timeout(200);await finish(g,'b');ok('в итогах текст своей концовки',(await g.inner_text('#ch')).startswith('B:'));await g.click('#other');await finish(g,'a');ok('и у другой концовки тоже',(await g.inner_text('#ch')).startswith('A:'));await g.context.close()
     nav=[];g=await phone(Server());g.on('framenavigated',lambda f:nav.append(f.url));await g.route(re.compile(r'version\.txt'),lambda r:r.fulfill(body='20990101000000'));await g.goto(U);await g.wait_for_timeout(1500);
@@ -189,7 +191,7 @@ async def main():
         await g.wait_for_timeout(250)
     ok('две выкладки подряд, кэш отдаёт то одну, то другую: не больше двух перезагрузок',1<=sum('?v=2099' in x for x in nav)<=2 and not any('?v=2020' in x for x in nav) and k[0]>8,(nav,k));await g.context.close()
     # новая версия вышла, пока серия открыта на старой странице
-    keepU=U;c4=tempfile.mkdtemp()+'/x';shutil.copytree(ONE,c4);s4=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Q,directory=c4));threading.Thread(target=s4.serve_forever,daemon=True).start();U=f'http://127.0.0.1:{s4.server_port}/'
+    keepU=U;c4=tempfile.mkdtemp()+'/x';shutil.copytree(ONE,c4,symlinks=True);s4=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Q,directory=c4));threading.Thread(target=s4.serve_forever,daemon=True).start();U=f'http://127.0.0.1:{s4.server_port}/'
     def publish(ver):
         x=open(c4+'/episodes/001/story.js').read();open(c4+'/episodes/001/story.js','w').write(re.sub(r"rev:'[^']*'","rev:'n"+ver[-2:]+"'",x).replace('{d:1.5,','{d:1.7,',1));subprocess.run([sys.executable,c4+'/tools/pack.py'],check=True,stdout=subprocess.DEVNULL)
         x=re.sub(r"const VER='\w+'",f"const VER='{ver}'",open(c4+'/index.html').read());open(c4+'/index.html','w').write(x);open(c4+'/version.txt','w').write(ver)
@@ -208,5 +210,26 @@ async def main():
     s=Server();g=await phone(s);await login(g);await start(g);await ask(g);await g.wait_for_function("ask.hidden",timeout=16000);await finish(g,'a');await g.reload();await g.wait_for_selector('#pickme:not([hidden])');await g.wait_for_timeout(400);ok('время вышло: дальше предлагают следующую серию',await g.input_value('#ep')=='2')
     s.votes[('Test Bir',2)]='a';await g.reload();await g.wait_for_selector('#pickme:not([hidden])');await g.wait_for_timeout(500);ok('вторую посмотрели на другом телефоне: предлагают третью',await g.input_value('#ep')=='3');await g.context.close()
     r=subprocess.run([sys.executable,os.path.join(ROOT,'tests/check.py'),c2],capture_output=True,text=True);ok('полная проверка двух серий',r.returncode==0 or 'version.txt' in r.stdout and r.stdout.count('FAIL')==1,r.stdout[-900:]);U=keepU
+    # --- серия-видео: настоящая новейшая серия. Chromium для проверок не знает H.264, поэтому вместо mp4 отдаётся та же картинка в VP9
+    L=json.loads(re.search(r'const LIST=(\[.*?\]),EPISODES',open(ROOT+'/index.html').read(),re.S)[1]);J=open(ROOT+'/'+L[-1]['js']).read();m=re.search(r"video:'(ep/[^']+)'",J)
+    if m and len(L)==1:
+        n=len(errs);vp=tempfile.mkdtemp()+'/v.mp4';subprocess.run(['ffmpeg','-v','error','-y','-i',ROOT+'/'+m[1],'-vf','scale=180:-2,fps=30','-c:v','libvpx-vp9','-deadline','realtime','-cpu-used','8','-b:v','300k',vp],check=True)
+        VB=open(vp,'rb').read();vid=lambda r:r.fulfill(body=VB,content_type='video/mp4');keepU=U;U=f'http://127.0.0.1:{srv.server_port}/';X="()=>{const v=document.querySelector('video');return v&&{t:v.currentTime,p:v.paused,w:v.videoWidth}}";spot="JSON.parse(localStorage.getItem('mh-spot'))"
+        s=Server();g=await phone(s,routes={r'\.mp4':vid},init=SPY);await login(g);await start(g);await g.wait_for_timeout(2500);v=await g.evaluate(X);await g.click('#pause');await g.wait_for_timeout(300);a=await g.evaluate(X);await g.wait_for_timeout(500);z=await g.evaluate(X)
+        ok('серия-видео идёт',v['w']>0 and v['t']>1.2,v);ok('пауза останавливает картинку',a['p'] and abs(a['t']-z['t'])<.05,(a,z));await g.click('#hold');await g.wait_for_timeout(700);await g.click('#menu');q=await g.evaluate(spot);v=await g.evaluate(X);ok('картинка идёт вровень с историей, в меню стоит',abs(v['t']-q['t'])<.35 and v['p'] and q['i']==0,(v,q))
+        px="()=>{const d=document.getElementById('c'),x=document.createElement('canvas');x.width=9;x.height=16;const y=x.getContext('2d');y.drawImage(d,0,0,9,16);return Math.max(...[...y.getImageData(0,0,9,16).data].filter((_,i)=>i%4<3))}"
+        ln=await g.evaluate('otaq.len()[0]');await g.click('#cont');await g.wait_for_selector('#menu:not([hidden])');await g.evaluate("otaq.at('i',4,1)");await g.click('#pause');await g.wait_for_timeout(1200);v=await g.evaluate(X);w=await g.evaluate(px);ok('перемотка: картинка догоняет',abs(v['t']-sum(ln[:4])-2.2)<.7,v);ok('видео видно на экране',w>90,w);v=await g.evaluate('LOUD(700)');ok('звук серии-видео слышно',v>.02,v)
+        await g.click('#mute');await g.wait_for_timeout(250);v=await g.evaluate('LOUD(400)');ok('кнопка звука глушит и серию-видео',v<.002,v);await g.click('#mute')
+        await g.evaluate("([i,t])=>otaq.at('i',i,t)",[len(ln)-1,ln[-1]-.2]);await g.click('#pause');await g.wait_for_selector('#ask:not([hidden])');await g.wait_for_timeout(600);v=await g.evaluate(X);ok('на вопросе картинка стоит',v['p'],v);await g.click('#a');await g.wait_for_selector('#end:not([hidden])');await g.wait_for_selector('#res:not([hidden])')
+        ok('после выбора: итог, голос записан, кнопки второй концовки нет',s.votes=={('Test Bir',L[-1]['id']):'a'} and (await g.inner_text('#ch')).startswith('A:') and not await g.is_visible('#other') and await g.is_visible('#again'),s.votes);await g.reload();await g.wait_for_selector('#pickme:not([hidden])');ok('место после конца серии не предлагается',not await g.is_visible('#cont'));await g.context.close()
+        lost=[1]
+        async def onceV(r):
+            if lost:lost.pop();return await r.fulfill(status=404)
+            await vid(r)
+        g=await phone(Server(),routes={r'\.mp4':onceV});await login(g);await g.click('#go');await g.wait_for_function("err2.textContent");ok('видео не загрузилось: сообщение, повтор работает','Video yüklənmədi' in await g.inner_text('#err2'));await start(g);await g.context.close()
+        g=await phone(Server(),routes={r'\.mp4':lambda r:r.fulfill(body=b'xxxx'*999,content_type='video/mp4')});await login(g);await g.click('#go');await g.wait_for_function("err2.textContent");ok('телефон не умеет это видео: сказано прямо','açılmır' in await g.inner_text('#err2'));await g.context.close()
+        g=await phone(Server(),routes={r'\.mp4':vid});await login(g);await start(g);await g.wait_for_timeout(600);await g.evaluate(HIDE,True);await g.wait_for_timeout(300);v=await g.evaluate(X);ok('свернули: картинка встала',v['p'] and await g.is_visible('#hold'),v);await g.context.close()
+        s=Server();g=await phone(s,init=OLDB,routes={r'\.mp4':vid});await login(g);await start(g);await g.wait_for_timeout(1800);v=await g.evaluate(X);ok('старый телефон: серия-видео идёт',v['t']>.8 and v['w']>0 and await g.evaluate('OLD')==1,v);await g.evaluate("([i,t])=>otaq.at('i',i,t)",[len(ln)-1,ln[-1]-.2]);await g.click('#pause');await g.wait_for_selector('#ask:not([hidden])');await g.wait_for_timeout(500);await g.click('#b');await g.wait_for_selector('#res:not([hidden])');ok('старый телефон: и выбор в ней',s.votes=={('Test Bir',L[-1]['id']):'b'},s.votes);errs[:]=[e for e in errs if 'old browser' not in e];await g.context.close()
+        g=await phone(Server(),routes={r'\.mp4':vid},init="localStorage.getItem('mh-gen')||(localStorage.setItem('mh-done','{\"Test Bir\":{\"1\":\"a\"}}'),localStorage.setItem('mh-pend','[{\"who\":\"Test Bir\",\"ep\":1,\"k\":\"a\",\"tok\":\"t0\"}]'))");await login(g);ok('пробная серия забыта: новая не помечена просмотренной','✓' not in await g.evaluate("document.querySelector('#ep').textContent") and not await g.evaluate("localStorage.getItem('mh-pend')"));await g.context.close();U=keepU
     ok('нет ошибок на странице',not errs,errs[:3]);await b.close()
 asyncio.run(main());print(f'\n{N-len(BAD)}/{N}');sys.exit(1 if BAD else 0)

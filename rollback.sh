@@ -22,7 +22,7 @@ git diff --name-only -z --diff-filter=A "$C" HEAD -- "$@" | xargs -0 -r git rm -
 git checkout -q "$C" -- "$@"
 # файлы серий той версии могла убрать tools/clean.py
 for f in $(git show "$C:index.html" | grep -o '"js": *"ep/[^"]*"' | grep -o 'ep/[^"]*'); do
-  for x in "$f" $(git show "$C:$f" | grep -oE 'ep/[0-9]{3}-[0-9a-f]{8}\.mp3'); do [ -f "$x" ] || git checkout -q "$C" -- "$x"; done
+  for x in "$f" $(git show "$C:$f" | grep -oE 'ep/[0-9]{3}-[0-9a-f]{8}\.mp[34]'); do [ -f "$x" ] || git checkout -q "$C" -- "$x"; done
 done
 V=$(date -u +%Y%m%d%H%M%S); O=$(git show "$BAD:version.txt" | tr -cd '0-9'); [ "$V" -gt "${O:-0}" ] || V=$((O+1))
 sed -i "s/const VER='[0-9a-z]*'/const VER='$V'/" index.html; echo "$V" > version.txt

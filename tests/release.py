@@ -18,7 +18,8 @@ def ed(f,*ab):
 head=lambda:subprocess.run(['git','-C',O,'rev-parse','main'],capture_output=True,text=True).stdout
 site=lambda f:subprocess.run(['git','-C',O,'show','main:'+f],capture_output=True,text=True).stdout
 try:
-    shutil.copytree(ROOT,W,ignore=lambda d,f:[x for x in f if x in('.git','voice','node_modules','__pycache__','.private-words') or os.path.basename(d) in('episodes','ep') and not x.startswith('001')])
+    shutil.copytree(ROOT,W,ignore=lambda d,f:[x for x in f if x in('.git','voice','node_modules','__pycache__','.private-words') or os.path.basename(d) in('episodes','ep')])
+    sys.path.insert(0,os.path.join(ROOT,'tests'));import fixture;fixture.put(W)
     if os.path.isdir(ROOT+'/tools/node_modules'):os.symlink(ROOT+'/tools/node_modules',W+'/tools/node_modules')
     subprocess.run(['git','init','-q','--bare','-b','main',O],check=True,env=ENV);sh('git','init','-q','-b','main');open(W+'/.private-words','w').write('zzsecretzz\nşifrə\n')
     subprocess.run([sys.executable,W+'/tools/pack.py'],check=True,capture_output=True);sh('git','add','-A');sh('git','commit','-qm','start');sh('git','remote','add','origin',O);sh('git','push','-qu','origin','main')
