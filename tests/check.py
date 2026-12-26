@@ -60,9 +60,9 @@ DATA = r"""async([e0,sound])=>{ // integrity of one episode: voices, words, shot
  const T=__T,e=T.eps()[e0],F=[],W=[],VO=e.VO,n=x=>typeof x==='number'&&Number.isFinite(x);await T.use(e);
  for(const k of['rev','title','note','question','ask'])if(typeof e[k]!=='string'||!e[k])F.push(k+' is missing');
  for(const[k,x,m]of[['title',e.title,40],['note',e.note,90],['question',e.question,60],['choices.a',e.choices?.a,60],['choices.b',e.choices?.b,60],['ends.a',e.ends?.a,90],['ends.b',e.ends?.b,90]])if(typeof x!=='string'||!x)F.push(k+' is missing');else if(x.length>m)F.push(k+` has ${x.length} letters, the limit is ${m}`);
- if(!/^[ab]$/.test(e.timeout))F.push('timeout must be a or b');const film=!!e.video;/* a film: the picture and the sound are ready files, the story ends with the choice */if(film&&T.list&&!e.video.startsWith('ep/'+String(e.id).padStart(3,'0')+'-'))F.push('video file of another episode: '+e.video);for(const q of['i','a','b'])if(!e.seq[q])F.push('sequence '+q+' is missing');
+ if(!/^[ab]$/.test(e.timeout))F.push('timeout must be a or b');if(e.wrong!==undefined){if(!/^[ab]$/.test(e.wrong))F.push('wrong must be a or b');else{const L=(e.seq[e.wrong]||[]).reduce((a,s)=>a+s.d,0);if(!L)F.push('the wrong choice has no scare');else if(L<8||L>13)F.push('the scare lasts '+L.toFixed(1)+' s, the rule is about 10');if(e.video&&e.seq[e.wrong==='a'?'b':'a'].length)F.push('the right choice of a film must have no shots: the story goes on in the next episode')}}const film=!!e.video;/* a film: the picture and the sound are ready files, the story ends with the choice */if(film&&T.list&&!e.video.startsWith('ep/'+String(e.id).padStart(3,'0')+'-'))F.push('video file of another episode: '+e.video);for(const q of['i','a','b'])if(!e.seq[q])F.push('sequence '+q+' is missing');
  const me0=e.choices||{},en=e.ends||{};if(me0.a&&me0.a===me0.b)F.push('both choices have the same text');for(const q of['a','b'])if(en[q]&&!en[q].startsWith(q.toUpperCase()+': '))F.push(`ends.${q} must start with "${q.toUpperCase()}: "`);
- const pic=q=>JSON.stringify((e.seq[q]||[]).map(s=>[s.d,s.vo,String(s.draw)]));if(e.seq.a&&(e.seq.a.length||!film)&&pic('a')===pic('b'))F.push('both endings are the same');
+ const pic=q=>JSON.stringify((e.seq[q]||[]).map(s=>[s.d,s.vo,String(s.draw)]));if(e.seq.a&&(e.seq.a.length||e.seq.b?.length||!film)&&pic('a')===pic('b'))F.push('both endings are the same');
  for(const k in e.chars||{})if(/^[nrux]$/.test(k))F.push(`chars.${k}: the letters n, r, u, x are taken, give the new character another one`);
  if(VO[e.ask]&&VO[e.ask].d>11)F.push('the question is read for '+VO[e.ask].d+' s, but there are only 12 s to choose');
  const li=T.list&&T.list().find(x=>x.id===e.id);if(li&&(li.title!==e.title||li.note!==e.note))F.push('title or note in LIST is not the one in the story');
@@ -164,7 +164,10 @@ def static_checks():
         if not os.path.isfile(os.path.join(ROOT, q[1])): fail(f"episode {x['id']}: video file {q[1]} is missing"); continue
         i = json.loads(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'stream=codec_name,codec_type,pix_fmt,width,height,duration,profile', '-of', 'json', os.path.join(ROOT, q[1])], capture_output=True, text=True).stdout or '{}').get('streams', []); w = f"episode {x['id']}: video "
         if len(i) != 1 or i[0].get('codec_name') != 'h264' or i[0].get('pix_fmt') != 'yuv420p': fail(w + f'must be one H.264 yuv420p picture without sound, it has {i}'); continue
-        ln = sum(float(d) for d in re.findall(r'\{d:([\d.]+),', t))
+        sc = re.search(r"wrong:'([ab])',scare:([\d.]+),", t); sm = lambda x: sum(float(d) for d in re.findall(r'\{d:([\d.]+),', x)); tm, tb = re.split(r'\],a:\[', t[t.index('return{i:['):], maxsplit=1)
+        if not sc: fail(f"episode {x['id']}: no wrong choice (wrong:'b',scare:seconds): the rule since 26.12.2026")
+        elif float(sc[2]) < sm(tm) + 12.5: fail(f"episode {x['id']}: the scare begins at {sc[2]} s, inside the film or the question (they need {sm(tm) + 12.5:.1f} s)")
+        ln = float(sc[2]) + sm(tb) if sc else sm(tm)
         if abs(float(i[0]['duration']) - ln) > .2: fail(w + f"lasts {i[0]['duration']} s, the shots {ln:.2f} s")
         h = open(os.path.join(ROOT, q[1]), 'rb').read(2 ** 20)
         if h.find(b'moov') < 0 or 0 < h.find(b'mdat') < h.find(b'moov'): fail(w + 'the index is at the end of the file: encode with -movflags +faststart')
@@ -298,11 +301,22 @@ async def main():
             await g.wait_for_timeout(200); a = await st()
             if a['q'] != 'a': fail(f'choice A leads to {a}')
             if a['V'] and a['V'] == await g.evaluate('k=>__T.eps()[k].ask', k): fail('the voice of the question goes on after the choice')
-            if await g.evaluate('k=>!__T.eps()[k].seq.a.length', k):   # a film: the end screen at once
+            wr = await g.evaluate('k=>__T.eps()[k].wrong||""', k)
+            async def lost(q):   # the wrong choice: scare, lose screen with the right choice, then the story goes on
+                await g.evaluate('([k,q])=>{const s=__T.eps()[k].seq[q];otaq.at(q,s.length-1,.1);__T.setPaused(false);__T.step(s.at(-1).d)}', [k, q]); await g.wait_for_selector('#fix', state='visible'); tx = await g.inner_text('#end')
+                if 'Uduzdunuz, başqa seçimlə davam edin:' not in ' '.join(tx.split()) or not await g.evaluate("([k,q])=>fix.lastChild.data===__T.eps()[k].choices[q==='a'?'b':'a']&&fix.firstChild.textContent===(q==='a'?'B':'A')", [k, q]): fail(f'lose screen shows: {tx}')
+                for z in ('#res', '#other', '#again', '#next', '#menu'):
+                    if await g.is_visible(z): fail(f'{z} on the lose screen')
+                await g.evaluate("()=>{window.__nx=next.onclick;next.onclick=()=>{}}")   # stay in this episode
+                await g.click('#fix'); await g.evaluate("()=>{next.onclick=window.__nx}"); await g.wait_for_selector('#end', state='visible'); await g.wait_for_selector('#res', state='visible')
+                if await g.is_visible('#fix') or not (await g.inner_text('#ch')).startswith('B:' if q == 'a' else 'A:'): fail('after the lose screen the story does not go on with the right choice')
+            if wr == 'a': await lost('a')
+            elif await g.evaluate('k=>!__T.eps()[k].seq.a.length', k):   # a film: the end screen at once
                 await g.wait_for_selector('#end', state='visible'); await g.wait_for_selector('#res', state='visible')
                 if await g.is_visible('#other'): fail('«Digər seçimə bax» is offered, but there is nothing to see')
                 if 'BAŞQA' in await g.inner_text('#res'): fail('results of another episode are shown')
-            for q, nxt in () if await g.evaluate('k=>!__T.eps()[k].seq.a.length', k) else (('a', '#other'), ('b', None)):
+                if wr == 'b': await lost('b')
+            for q, nxt in () if wr or await g.evaluate('k=>!__T.eps()[k].seq.a.length', k) else (('a', '#other'), ('b', None)):
                 await g.evaluate('([k,q])=>{const s=__T.eps()[k].seq[q];otaq.at(q,s.length-1,.1);__T.setPaused(false);__T.step(s.at(-1).d)}', [k, q]); await g.wait_for_selector('#end', state='visible'); await g.wait_for_selector('#res', state='visible')
                 if 'BAŞQA' in await g.inner_text('#res'): fail('results of another episode are shown')
                 if nxt: await g.click(nxt); await g.wait_for_timeout(200); a = await st(); a['q'] == 'b' or fail(f'«Digər seçimə bax» leads to {a}')

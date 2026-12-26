@@ -13,14 +13,14 @@ E1=open(FX+'/story.js').read().replace('@AUDIO@','ep/m1.mp3').replace('@VO@',jso
 def extra(n):
     """короткая серия для проверки переходов: вторая помнит выбор первой"""
     v={k+str(n):VO[k] for k in('n6','r2','n7','b4','u2','n8')}
-    return """EPISODE(%d,{rev:'1',audio:'ep/m%d.mp3',title:'S%d',note:'Q.',question:'Sual %d?',ask:'n7%d',timeout:'b',choices:{a:'A%d',b:'B%d'},ends:{a:'A: %d',b:'B: %d'},VO:%s,
+    return """EPISODE(%d,{rev:'1',audio:'ep/m%d.mp3',title:'S%d',note:'Q.',question:'Sual %d?',ask:'n7%d',timeout:'b',%schoices:{a:'A%d',b:'B%d'},ends:{a:'A: %d',b:'B: %d'},VO:%s,
 story({D,past,door4,desk,black,portrait}){const w=past(%d);return{i:[{d:D('n6%d')+.9,amb:[.05,300],vo:[[.4,'n6%d']],draw:door4},...(w==='a'?[{d:2,amb:[.05,300],draw:black}]:[]),{d:D('r2%d')+.8,amb:[.05,300],vo:[[.4,'r2%d']],draw:t=>portrait(t,{})}],
-a:[{d:D('b4%d')+1,amb:[.2,900],vo:[[.5,'b4%d']],draw:black}],b:[{d:D('u2%d')+1,amb:[.2,900],vo:[[.4,'u2%d']],draw:t=>desk(t,{ring:1}),snd:[[.2,'ring']]},{d:3,amb:[.2,900],draw:black}]}}})"""%(*[n]*9,json.dumps(v,ensure_ascii=False),n-1,*[n]*8)
+a:[{d:D('b4%d')+1,amb:[.2,900],vo:[[.5,'b4%d']],draw:black}],b:[{d:D('u2%d')+1,amb:[.2,900],vo:[[.4,'u2%d']],draw:t=>desk(t,{ring:1}),snd:[[.2,'ring']]},{d:3,amb:[.2,900],draw:black}]}}})"""%(*[n]*5,"wrong:'a'," if n==2 else '',*[n]*4,json.dumps(v,ensure_ascii=False),n-1,*[n]*8)
 EPS={1:E1,2:extra(2),3:extra(3)}
 LIST=[{'id':n,'title':f'S{n}','note':'Q.','js':f'ep/m{n}.js'} for n in EPS]
 def page_html():
     h,n=re.subn(r'const LIST=\[.*?\],EPISODES','const LIST='+json.dumps(LIST)+',EPISODES',HTML,count=1)
-    PEEK="window.G={get mode(){return mode},get paused(){return paused},get i(){return i},get t(){return t},get q(){return seq===INTRO?'i':seq===A_?'a':'b'},get EP(){return EP},get me(){return me},get token(){return token},get pick(){return pick},get late(){return late},get busy(){return busy},get tl(){return tl},get V(){return V},get VO(){return VO},get VB(){return VB},get vs(){return vs},get A(){return A},get CUR(){return CUR},get SIG(){return SIG},get code(){return code},get muted(){return muted},spot,done_,pend,tokenOf,GUEST};"
+    PEEK="window.G={get mode(){return mode},get paused(){return paused},get i(){return i},get t(){return t},get q(){return seq===INTRO?'i':seq===A_?'a':'b'},get EP(){return EP},get me(){return me},get token(){return token},get pick(){return pick},get late(){return late},get lost(){return lost},get busy(){return busy},get tl(){return tl},get V(){return V},get VO(){return VO},get VB(){return VB},get vs(){return vs},get A(){return A},get CUR(){return CUR},get SIG(){return SIG},get code(){return code},get muted(){return muted},spot,done_,pend,tokenOf,GUEST};"
     h,m=re.subn(r'window\.otaq=\{',lambda _:PEEK+'window.otaq={',h,count=1)
     assert n==1 and m==1,'движок изменился: поправьте tests/monkey.py';return h
 # ---------- подставной мир внутри страницы: часы, сеть, база, звук, история вкладки ----------
@@ -106,7 +106,7 @@ function check(frame){const m=G.mode,g=m==='play'||m==='ask';ST.modes[m]=(ST.mod
  if(G.pend().some(v=>v.who===G.GUEST))FAIL('гость в очереди голосов');
  // первый выбор игрока запоминаем отдельно от игры
  if(was==='ask'&&m==='play'&&!G.late&&G.me!==G.GUEST){const k=G.me+'|'+G.EP;if(!(k in ST.exp)||(ST.exp[k]!==G.pick&&!(k in ST.votes)&&!G.pend().some(v=>v.who===G.me&&v.ep===G.EP&&v.k!==G.pick)))ST.exp[k]=G.pick}
- if(m==='end'&&!$('ch').textContent.startsWith(G.pick.toUpperCase()+':'))FAIL('итог не той концовки');was=m}
+ if(m==='end'&&G.lost!==(vis($('fix'))))FAIL('кнопка правильного выбора не на своём экране');if(m==='end'&&G.lost&&(G.pick!==G.CUR.wrong||vis($('res'))||vis($('again'))||vis($('other'))||vis($('next'))))FAIL('лишнее на экране проигрыша');if(m==='end'&&!G.lost&&G.pick===G.CUR.wrong)FAIL('неправильный выбор прошёл дальше');if(m==='end'&&!G.lost&&!$('ch').textContent.startsWith(G.pick.toUpperCase()+':'))FAIL('итог не той концовки');was=m}
 async function tick(ms,step=100){const end=ST.now+ms;if(ST.slowfps)step=Math.max(step,450);while(ST.now<end&&!ERR.length){const d=Math.min(step*(.5+rnd()*.5),end-ST.now);ST.now+=d;for(const a of AC)a.tick(d/1000);
   let due;while((due=T.filter(x=>x.at<=ST.now).sort((a,b)=>a.at-b.at)[0])){T=T.filter(x=>x!==due);due.f();await micro()}
   if(!hid){fr++;const q=raf;raf=[];q.forEach(f=>f(ST.now))}await micro();check(!hid)}}
@@ -121,7 +121,7 @@ const visible=v=>{if(hid===!v)return;hid=!v;document.dispatchEvent(new Event('vi
 const KEYS=['Space','Enter','Escape','KeyA','KeyB','ArrowLeft','ArrowRight','KeyM','KeyF','Tab'];
 const ACT={
  tap(){const b=any(btns());return b?tapOn(b):''},
- main(){const m=G.mode,k=m==='start'?(!$('gate').hidden?'enter':vis($('cont'))&&P(.6)?'cont':'go'):m==='ask'?any(['a','b']):m==='end'?any(['again','other','next']):G.paused?'hold':'';const e=k&&$(k);if(!e||!vis(e))return'';if(m==='start'&&!$('gate').hidden)set($('code'),ST.code);if(vis($('who'))&&!$('who').value)set($('who'),'Test Bir');if(vis($('pin')))set($('pin'),PIN());return tapOn(e)},
+ main(){const m=G.mode,k=m==='start'?(!$('gate').hidden?'enter':vis($('cont'))&&P(.6)?'cont':'go'):m==='ask'?any(['a','b']):m==='end'?any(['again','other','next','fix']):G.paused?'hold':'';const e=k&&$(k);if(!e||!vis(e))return'';if(m==='start'&&!$('gate').hidden)set($('code'),ST.code);if(vis($('who'))&&!$('who').value)set($('who'),'Test Bir');if(vis($('pin')))set($('pin'),PIN());return tapOn(e)},
  point(){return tapAt(rnd()*innerWidth,rnd()*innerHeight)},
  who(){const o=[...$('who').options].filter(o=>!o.disabled);if(!o.length)return'';const v=any(o).value;set($('who'),v);return v},
  ep(){const v=any(['1','2','3']);set($('ep'),v);return v},

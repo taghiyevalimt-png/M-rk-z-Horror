@@ -1,5 +1,5 @@
-EPISODE(1,{rev:'u1',video:'@VIDEO@',size:@SIZE@,audio:'@AUDIO@',title:'Üçüncü mərtəbə',note:'Yağışlı gecə. Mərkəz bağlıdır.',
-question:'Loğman nə etsin?',ask:'n7',timeout:'a',
+EPISODE(1,{rev:'u2',video:'@VIDEO@',size:@SIZE@,audio:'@AUDIO@',title:'Üçüncü mərtəbə',note:'Yağışlı gecə. Mərkəz bağlıdır.',
+question:'Loğman nə etsin?',ask:'n7',timeout:'a',wrong:'b',scare:134.1333,
 choices:{a:'Yerindən tərpənməsin',b:'Pəncərəyə tərəf getsin'},
 ends:{a:'A: Loğman yerindən tərpənmədi. Davamı növbəti seriyada.',b:'B: Loğman pəncərəyə tərəf getdi. Davamı növbəti seriyada.'},
 chars:{l:'LOĞMAN',e:'ƏLİ',y:'UZAQDAN SƏS'},
@@ -29,4 +29,8 @@ story({film}){return{i:[
 {d:6.6,amb:[0,900],draw:film},
 {d:5.15,amb:[0,900],vo:[[0.8, 'x1']],draw:film},
 {d:4,amb:[0,900],draw:film},
-{d:7.31,amb:[0,900],vo:[[2.0, 'n6']],draw:film}],a:[],b:[]}}});
+{d:7.31,amb:[0,900],vo:[[2.0, 'n6']],draw:film}],a:[],b:[
+{d:3.7,amb:[0,900],draw:film},
+{d:2.1,amb:[0,900],draw:film},
+{d:2.5,amb:[0,900],draw:film},
+{d:2.1,amb:[0,900],draw:film}]}}});

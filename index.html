@@ -58,6 +58,7 @@ select,input{width:100%;padding:0 14px;background:#12211f;border:1px solid #4760
 #start{justify-content:flex-start;overflow-y:auto}#start h1{margin-top:auto}#start{background:linear-gradient(#04090b22,#04090bdd 42%,#04090b 75%)}#inst a{color:var(--lamp);font-weight:700;display:inline-block;padding:10px 0}
 #ask{justify-content:center;background:#03080ad4}#ask:focus{outline:none}#end{justify-content:flex-start;overflow-y:auto;padding-top:72px}#end>:first-child{margin-top:auto}#note{text-align:center;color:#ffd9a0;font-size:15px}.pan>*{flex-shrink:0}#stage.held #hold{background:#03080af7}
 .ch{display:flex;align-items:center;gap:14px;text-align:left;padding:14px 16px;border:2px solid;min-height:84px;font-weight:700;font-size:19px;line-height:1.2}
+#fix{background:#3a0f0c;border-color:#d6382c;color:#f3efe2;margin-bottom:auto!important}#fix span{background:#d6382c;color:#fff}
 .ch span{flex:none;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font:700 25px Oswald,sans-serif}
 #a{border-color:var(--red);background:#3a0f0c}#a span{background:var(--red)}
 #b{border-color:#3e8f86;background:#0b2b29}#b span{background:#2b766e}
@@ -153,12 +154,13 @@ body{background:#050b0d;color:#f3efe2}#c{left:0;width:100%}
 <button class="ch" id="a"><span>A</span>Telefonu götürsün</button>
 <button class="ch" id="b"><span>B</span>Çölə, Nurlananın yanına qaçsın</button></section>
 <section class="pan" id="end" hidden><h2>Davamı var</h2><p id="ch" style="text-align:center"></p><p id="note" role="status" hidden></p><div id="res" hidden><div id="ra"><b>A</b><span></span></div><div id="rb"><b>B</b><span></span></div></div>
+<button class="ch" id="fix" hidden><span>A</span>Davam et</button>
 <button class="go" id="next" hidden>Növbəti seriya</button><button class="go" id="other">Digər seçimə bax</button><button class="alt" id="again">Əvvəldən başla</button></section>
 </main>
 <script>
 /* separate and old-fashioned on purpose: it must work even when the game below cannot start.
    Phones whose browser is too old for the main code get the same game translated by tools/old.js */
-var OLDJS='old/game-e3623fb8.js';
+var OLDJS='old/game-c3ae8797.js';
 function oldGame(){if(window.otaq)return;var e=document.getElementById('err'),last='';
 function sick(){if(window.otaq)return;if(e)e.textContent='Oyun açılmadı. İnterneti yoxla və səhifəni yenidən aç. Kömək etməsə, brauzeri (Android-də System WebView və Chrome-u) yenilə.';
 function look(){var x=new XMLHttpRequest();x.open('GET','version.txt?t='+(+new Date()));x.onload=function(){var v=(x.responseText||'').replace(/\s/g,'');if(x.status===200&&last&&v!==last)location.reload();last=last||v};x.send()}
@@ -177,7 +179,7 @@ const mem={},store={get(k){if(k in mem)return mem[k];try{return localStorage.get
 if(store.get('mh-gen')!=='2'){for(const k of['mh-spot','mh-done','mh-seen','mh-pend'])store.set(k,'');store.set('mh-gen','2')}
 const rpc=async(fn,body)=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),12000);try{const r=await fetch(API+fn,{method:'POST',signal:c.signal,headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(body)});if(!r.ok)throw Error(r.status);return await r.json()}finally{clearTimeout(t)}};
 /* new episodes reach every installed app by themselves: when the game opens or comes back to the screen it compares versions */
-const VER='20261226095502';let busy=false;
+const VER='20261226113947';let busy=false;
 async function fresh(){const no=()=>mode!=='start'||busy||$('pin').value||$('newname').value||(!$('gate').hidden&&document.activeElement===$('code'));if(no())return;try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();
  /* the hosting may serve an old page or an old version.txt for about 10 minutes, and its servers may disagree:
     only a later version counts (publish.sh and rollback.sh always give a later one), each is tried once in 11 minutes */
@@ -236,7 +238,7 @@ let saved=null;
 /* the first choice counts for ever, a replay does not change it */
 async function results(){const box=$('res'),n=$('note'),ep=EP,first=token?done_(me)[ep]:'';box.hidden=true;const tell=x=>{n.textContent=x;n.hidden=!x};
  tell(late&&!first?'Vaxt bitdi, səs verilmədi. Yenidən baxıb seçə bilərsən.':first&&first!==pick?'Sənin səsin '+first.toUpperCase()+' olaraq qalır: ilk seçim sayılır.':'');
- try{await saved;if(token&&!late){await sync(me);const f=done_(me)[ep];if(mode==='end'&&EP===ep&&f&&f!==pick)tell('Sənin səsin '+f.toUpperCase()+' olaraq qalır: ilk seçim sayılır.')}const d=await rpc('episode_results',{p_code:code,p_episode:ep});if(mode!=='end'||EP!==ep)return;if(d){for(const k of['a','b'])$('r'+k).lastElementChild.textContent=d[k].join(', ')||'Hələ heç kim';box.hidden=false}else tell('Komandanın kodu dəyişib. Nəticələr üçün yeni kodu yaz.')}catch{if(mode==='end'&&!n.textContent)tell('Nəticələr yüklənmədi.')}
+ try{await saved;if(token&&!late){await sync(me);const f=done_(me)[ep];if(mode==='end'&&!lost&&EP===ep&&f&&f!==pick)tell('Sənin səsin '+f.toUpperCase()+' olaraq qalır: ilk seçim sayılır.')}const d=await rpc('episode_results',{p_code:code,p_episode:ep});if(mode!=='end'||EP!==ep||lost)return;if(d){for(const k of['a','b'])$('r'+k).lastElementChild.textContent=d[k].join(', ')||'Hələ heç kim';box.hidden=false}else tell('Komandanın kodu dəyişib. Nəticələr üçün yeni kodu yaz.')}catch{if(mode==='end'&&!n.textContent)tell('Nəticələr yüklənmədi.')}
  if(mode==='end'&&pend().some(v=>v.who===me&&v.ep===ep))tell(tokenOf(me)?'Səsin yadda saxlanıldı. İnternet olanda özü göndəriləcək.':'PIN sıfırlanıb. Səsin telefonda qalır: «Əvvəldən başla» düyməsinə bas, adını seç və PIN kodunu yaz.')}
 let me='';
 
@@ -488,7 +490,9 @@ function captions(dt){if(!V)return;const pn=performance.now();if(CUR.video){V.t+
 /* ---------- film episodes: a silent video for the picture and one sound file (voices and effects mixed). The sound leads, the story clock follows it, the video is kept close to the clock.
    In such an episode VO[..].o is also the moment of the line in the film ---------- */
 let FV=null,FQ=null,FB='',fpart=0,TR=null,TG=null,t0=0,fc=-1,fn=0,sk=-1e9,TL=[],END=0,FERR=0;
-const isFilm=()=>!!(CUR&&CUR.video),fpos=()=>mode==='ask'?END+12-tl:(TL[i]||0)+t;
+/* one choice of an episode may be wrong (wrong:'b'): its branch is the short scare. In a film episode it lies in the same video and the same sound file, scare seconds from their beginning */
+let SL=[],SE=0,lost=false;
+const isFilm=()=>!!(CUR&&CUR.video),filmSeq=()=>seq===INTRO||!!(CUR&&CUR.wrong&&seq===SEQ[CUR.wrong]),fend=()=>seq===INTRO?END:SE,fpos=()=>mode==='ask'?END+12-tl:((seq===INTRO?TL:SL)[i]||0)+t;
 function reelEl(){if(FV)return FV;const v=FV=document.createElement('video');v.muted=true;v.defaultMuted=true;v.playsInline=true;for(const k of['muted','playsinline','webkit-playsinline'])v.setAttribute(k,'');v.preload='auto';v.tabIndex=-1;v.setAttribute('aria-hidden','true');v.style.cssText='position:absolute;left:0;top:0;width:2px;height:2px;opacity:.01;pointer-events:none;z-index:-1';$('stage').appendChild(v);return v}
 /* the whole file first: then nothing stops the film in the middle, and any place can be opened at once */
 function reel(){if(FQ||!isFilm())return FQ;const e=CUR,c=new AbortController();let w;fpart=0;FERR=0;const beat=()=>{alive=performance.now();clearTimeout(w);w=setTimeout(()=>c.abort(),15000)};beat();
@@ -500,17 +504,17 @@ function reelPlay(){if(!FV||!reelReady())return;const p=FV.play();/* iPhone in t
 function cut(){if(TR){const n=TR,q=TG;TR=TG=null;try{q.gain.setTargetAtTime(0,A.currentTime,.06);n.stop(A.currentTime+.4)}catch{}}if(FV&&!FV.paused)FV.pause()}
 function track(p){const was=FV&&!FV.paused;if(TR)try{TG.gain.setTargetAtTime(0,A.currentTime,.02);TR.stop(A.currentTime+.15)}catch{}TR=TG=null;if(p<0)p=0;if(p>VB.duration-.1)return;const n=A.createBufferSource(),q=A.createGain();n.buffer=VB;q.gain.value=0;q.gain.setTargetAtTime(1,A.currentTime,.02);n.connect(q).connect(flm);n.start(0,p);TR=n;TG=q;t0=A.currentTime-p;return was}
 /* every frame: returns how far the story may go */
-function reelStep(dt){if(!isFilm()||!(mode==='play'&&seq===INTRO||mode==='ask'))return dt;const w=fpos()+dt,n=performance.now();
+function reelStep(dt){if(!isFilm()||!(mode==='play'&&filmSeq()||mode==='ask'))return dt;const w=fpos()+dt,n=performance.now();
  if(VB&&A&&A.state==='running'){if(A.currentTime!==fc){fc=A.currentTime;fn=n}
   if(!TR||Math.abs(A.currentTime-t0-w)>.4){if(w<VB.duration-.1)track(w)}else if(mode==='play'&&n-fn<500)dt=Math.max(0,A.currentTime-t0-fpos())}
  if(FV&&CUR.ready){if(mode==='ask'){if(!FV.paused)FV.pause();if(Math.abs(FV.currentTime-END)>.4&&!FV.seeking&&n-sk>500){sk=n;FV.currentTime=Math.max(0,END-.03)}}
-  else{const p=fpos()+dt,d=FV.currentTime-p;if(FV.paused&&!paused&&p<END-.05&&n-sk>120){sk=n;reelPlay()}
-   if(Math.abs(d)>.3){if(!FV.seeking&&n-sk>400){sk=n;FV.currentTime=Math.min(p,END-.03)}}else{const r=Math.abs(d)>.045?Math.max(.9,Math.min(1.1,1-d*.7)):1;if(Math.abs(FV.playbackRate-r)>.01)FV.playbackRate=r}}}
+  else{const p=fpos()+dt,d=FV.currentTime-p;if(FV.paused&&!paused&&p<fend()-.05&&n-sk>120){sk=n;reelPlay()}
+   if(Math.abs(d)>.3){if(!FV.seeking&&n-sk>400){sk=n;FV.currentTime=Math.min(p,fend()-.03)}}else{const r=Math.abs(d)>.045?Math.max(.9,Math.min(1.1,1-d*.7)):1;if(Math.abs(FV.playbackRate-r)>.01)FV.playbackRate=r}}}
  return dt}
 function film(){R(-40,-40,W+80,H+80,'#04080b');if(FV&&CUR&&CUR.ready&&FV.readyState>1&&FV.videoWidth)g.drawImage(FV,0,0,W,H)}
 
 /* ---------- episodes: a small file each, listed by tools/pack.py ---------- */
-const LIST=[{"id": 1, "title": "Üçüncü mərtəbə", "note": "Yağışlı gecə. Mərkəz bağlıdır.", "js": "ep/001-7aed1cd3.js"}],EPISODES=[],LIB={W,H,TAU,g,cl,ss,mix,rnd,R,RR,LG,glow,T,OS,cam,rain,woman,shade,facade,exterior,street,reception,corridor,journal,desk,chat,door4,black,NF,NB,UF,tone,noise,hand,lady,talk,room,portrait,mobile,receiver,runout,rainface,film,me:()=>me,past:n=>done_(me)[n]||null};
+const LIST=[{"id": 1, "title": "Üçüncü mərtəbə", "note": "Yağışlı gecə. Mərkəz bağlıdır.", "js": "ep/001-82a29fb9.js"}, {"id": 2, "title": "Pəncərədəki iki nəfər", "note": "Zeyd qapının qabağındadır.", "js": "ep/002-f41f8dd5.js"}],EPISODES=[],LIB={W,H,TAU,g,cl,ss,mix,rnd,R,RR,LG,glow,T,OS,cam,rain,woman,shade,facade,exterior,street,reception,corridor,journal,desk,chat,door4,black,NF,NB,UF,tone,noise,hand,lady,talk,room,portrait,mobile,receiver,runout,rainface,film,me:()=>me,past:n=>done_(me)[n]||null};
 window.EPISODE=(id,e)=>{const D=k=>e.VO[k].d,at=(k,n)=>e.VO[k].w[Math.min(n,e.VO[k].w.length-1)][0];e.id=id;e.build=()=>e.seq=e.story({...LIB,D,at});e.build();EPISODES.push(e)};
 const loading={},retry={};
 const loadEpisode=id=>loading[id]=loading[id]||new Promise((y,n)=>{const m=LIST.find(x=>x.id===id),c=document.createElement('script');let w;const bad=()=>{clearTimeout(w);delete loading[id];retry[id]=1;c.remove();n(Error('episode'))};w=setTimeout(bad,15000);c.src=(window.OLD?m.js.replace('ep/','old/'):m.js)+(retry[id]?'?r='+Date.now():'');c.onload=()=>{clearTimeout(w);const e=EPISODES.find(e=>e.id===id);e?y(e):bad()};c.onerror=bad;document.head.append(c)});
@@ -520,7 +524,7 @@ let CUR=null,turn=0;
 /* only the latest request counts: a slow first episode must not replace the one that is already playing */
 async function useEpisode(id){const my=++turn,e=await loadEpisode(id);if(my!==turn)return e;e.build();if(CUR!==e){hush();CUR=e;EP=id;VO=e.VO;TAG={...TAGS,...e.chars};VB=null;VQ=null;dropReel();
  document.querySelector('#ask h2').textContent=e.question;$('a').lastChild.data=e.choices.a;$('b').lastChild.data=e.choices.b}
- SEQ=e.seq;INTRO=SEQ.i;A_=SEQ.a;B_=SEQ.b;SIG=id+':'+e.rev;END=0;TL=INTRO.map(s=>{const x=END;END+=s.d;return x});return e}
+ SEQ=e.seq;INTRO=SEQ.i;A_=SEQ.a;B_=SEQ.b;SIG=id+':'+e.rev;END=0;TL=INTRO.map(s=>{const x=END;END+=s.d;return x});SE=e.scare||0;SL=(SEQ[e.wrong]||[]).map(s=>{const x=SE;SE+=s.d;return x});return e}
 
 Object.assign(S,{low(){O(1.5,58,1.1,{to:33,a:.03});N(1.2,130,1,.8,{a:.05,to:60})},gasp(){N(.42,1300,1.3,1,{a:.3,to:2300})},static(){N(1.6,3400,.6,.16,{a:.2});for(let i=0;i<7;i++)N(.03,2600,1,.5,{at:Math.random()*1.4})},
  keys(){for(let i=0;i<9;i++)N(.05,5200+Math.random()*2500,14,1.1,{at:i*.05+Math.random()*.03})},thunder(){N(3.6,170,.5,1.5,{a:.12,to:50,type:'lowpass'})}});
@@ -529,7 +533,7 @@ Object.assign(S,{low(){O(1.5,58,1.1,{to:33,a:.03});N(1.2,130,1,.8,{a:.05,to:60})
 /* the old WebView of Android 5 does not say that the app went to the background, so the app itself calls appAway */
 let away=false;const gone=()=>away||document.hidden;window.appAway=x=>{if(away===x)return;away=x;if(document.hidden===x&&x)return;const e=document.createEvent('Event');e.initEvent('visibilitychange',false,false);document.dispatchEvent(e)};
 let seq=null,i=0,t=0,ci=0,si=0,paused=false,muted=false,mode='start',pick='',tl=0,idle=0,prev=0,clock=0,unp=-1e9,aw=0;
-const show=m=>{mode=m;if(m==='ask')unp=performance.now();for(const k of['start','ask','end'])$(k).hidden=k!==m;$('bar').hidden=m==='start';$('pause').hidden=m==='end';$('menu').hidden=m!=='play'&&m!=='ask';if(m!=='play')$('stage').classList.remove('idle')};
+const show=m=>{mode=m;lost=false;if(m==='ask')unp=performance.now();for(const k of['start','ask','end'])$(k).hidden=k!==m;$('bar').hidden=m==='start';$('pause').hidden=m==='end';$('menu').hidden=m!=='play'&&m!=='ask';if(m!=='play')$('stage').classList.remove('idle')};
 function shot(n){i=n;t=0;lastKeep=1;ci=si=0;const s=seq[i];s.snd=(s.snd||[]).sort((a,b)=>a[0]-b[0]);amb(...s.amb)}
 function play(q){enterGame();hush();cut();seq=q;/* a film ends with the choice: the story goes on in the next episode */if(!q.length){i=0;t=0;setP(false);done();return}show('play');shot(0);setP(false)}
 /* the place where the player left: kept on this device, survives closing the game */
@@ -552,11 +556,13 @@ async function goOn(){const s=spot(),b=$('cont');if(!s||busy||performance.now()-
  /* the episode was edited since: go on from the beginning of the same shot */
  const same=s.sig===SIG&&s.i<seq.length;shot(Math.min(s.i,seq.length-1));t=same?s.t:0;const q=seq[i];if(same){while(si<q.snd.length&&q.snd[si][0]<=t)si++;while(q.vo&&ci<q.vo.length&&q.vo[ci][0]<=t)ci++}
  if(s.mode==='ask'&&seq===INTRO){tl=Math.max(s.tl,5);hb=0;i=seq.length-1;t=seq[i].d;show('ask');$('ask').focus({preventScroll:true})}else show('play');if(same&&s.v&&VO[s.v[0]])say(s.v[0],s.v[1]);setP(false)}
-function setP(p){const g=mode==='play'||mode==='ask';if(!p&&g&&gone())p=true;if(!p){aw=performance.now();if(paused)unp=aw}paused=p;if(FV&&isFilm()){if(p)FV.pause();else if(mode==='play'&&seq===INTRO)reelPlay()}$('hold').hidden=!p||!g;$('stage').classList.toggle('held',mode==='ask');if(p)$('stage').classList.remove('idle');$('pi').setAttribute('d',p?'M8 5l11 7-11 7z':'M8 5v14M16 5v14');if(A)(p||document.hidden?A.suspend():A.resume()).catch(()=>{});awake(!p&&g)}
+function setP(p){const g=mode==='play'||mode==='ask';if(!p&&g&&gone())p=true;if(!p){aw=performance.now();if(paused)unp=aw}paused=p;if(FV&&isFilm()){if(p)FV.pause();else if(mode==='play'&&filmSeq())reelPlay()}$('hold').hidden=!p||!g;$('stage').classList.toggle('held',mode==='ask');if(p)$('stage').classList.remove('idle');$('pi').setAttribute('d',p?'M8 5l11 7-11 7z':'M8 5v14M16 5v14');if(A)(p||document.hidden?A.suspend():A.resume()).catch(()=>{});awake(!p&&g)}
 function choose(k,timeout){if(mode!=='ask'||paused||(!timeout&&performance.now()-unp<400))return;pick=k;late=!!timeout;saved=null;
  if(token&&!timeout&&!done_(me)[EP]){if(!pend().some(v=>v.who===me&&v.ep===EP))setPend([...pend(),{who:me,ep:EP,k,tok:token}]);setDone(me,{[EP]:k})}else if(!token&&me===GUEST&&!timeout)setDone(me,{[EP]:k});
  if(token)saved=flush();play(k==='a'?A_:B_)}
-function done(){if(seq===INTRO){show('ask');tl=12;hb=0;say(CUR.ask);$('ask').focus({preventScroll:true})}else{cut();forget();if(!seen_(me).includes(EP))store.set('mh-seen',JSON.stringify({...store.json('mh-seen',{}),[me]:[...seen_(me),EP]}));hush();show('end');awake(false);amb(.12,900);$('ch').textContent=CUR.ends[pick];$('next').hidden=!LIST.some(x=>x.id>EP);$('other').hidden=!A_.length;$('again').className=$('next').hidden&&!A_.length?'go':'alt';$('other').className=$('next').hidden?'go':'alt';$('end').scrollTop=0;results()}}
+function done(){if(seq===INTRO){show('ask');tl=12;hb=0;say(CUR.ask);$('ask').focus({preventScroll:true})}else if(CUR.wrong&&seq===SEQ[CUR.wrong])lose();else{cut();forget();if(!seen_(me).includes(EP))store.set('mh-seen',JSON.stringify({...store.json('mh-seen',{}),[me]:[...seen_(me),EP]}));hush();show('end');awake(false);amb(.12,900);$('ch').textContent=CUR.ends[pick];$('next').hidden=!LIST.some(x=>x.id>EP);$('fix').hidden=true;$('again').hidden=false;$('end').firstChild.textContent='Davamı var';$('other').hidden=!A_.length||!!CUR.wrong;$('again').className=$('next').hidden&&$('other').hidden?'go':'alt';$('other').className=$('next').hidden?'go':'alt';$('end').scrollTop=0;results()}}
+/* after the wrong choice: the right one is offered and the story goes on with it. The place stays saved at the scare until then, the first choice stays the vote */
+function lose(){const k=CUR.wrong==='a'?'b':'a';hush();if(FV)FV.pause();if(!isFilm())cut();show('end');lost=true;awake(false);amb(0,900);$('end').firstChild.textContent='Uduzdunuz,';$('ch').textContent='başqa seçimlə davam edin:';$('fix').firstChild.textContent=k.toUpperCase();$('fix').lastChild.data=CUR.choices[k];$('fix').hidden=false;for(const x of['res','note','next','other','again'])$(x).hidden=true;$('end').scrollTop=0}
 /* on a slow phone the next frame may come after the beginning of a voice: order it ahead of time, so that no first word is cut */
 function cue(dt,live){const s=seq[i],ahead=dt>.05?Math.min(dt,.6):0;while(s.vo&&ci<s.vo.length&&s.vo[ci][0]<=t+ahead){const v=s.vo[ci++],x=t-v[0];say(v[1],live&&x>.02&&x<.3?0:x)}}
 function step(dt,live){dt=reelStep(dt);clock+=dt;kick=Math.max(0,kick-dt*2.2);captions(dt);
@@ -573,7 +579,7 @@ const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const gr=document.createElement('canvas');gr.width=gr.height=160;{const x=gr.getContext('2d'),d=x.createImageData(160,160);for(let i=0;i<d.data.length;i+=4){d.data[i]=d.data[i+1]=d.data[i+2]=Math.random()*255;d.data[i+3]=17}x.putImageData(d,0,0)}
 function draw(){const s=Math.max(C.width/W,C.height/H);g.setTransform(s,0,0,s,(C.width-W*s)/2,(C.height-H*s)/2);
  const m=calm?0:1,kx=m*kick*kick*26;g.save();g.translate(360,640);g.scale(1.045+m*kick*.05,1.045+m*kick*.05);g.rotate(m*(noise(clock,3)*.004+kx*.0012*Math.sin(clock*70)));g.translate(-360+m*noise(clock,0)*5+Math.sin(clock*83)*kx,-640+m*noise(clock,1)*5+Math.cos(clock*71)*kx);
- if(mode==='start'||mode==='end')cam(1.08,360,860,()=>{facade(idle,mode==='start'?1:.9,mode==='start'?1:3)}),rain(idle,120,.24);else{const q=seq[i];q.draw(Math.min(t,q.d))}g.restore();
+ if(mode==='end'&&lost)R(-60,-60,W+120,H+120,'#020304');else if(mode==='start'||mode==='end')cam(1.08,360,860,()=>{facade(idle,mode==='start'?1:.9,mode==='start'?1:3)}),rain(idle,120,.24);else{const q=seq[i];q.draw(Math.min(t,q.d))}g.restore();
  if(mode==='play'&&i===0&&t<.5)R(0,0,W,H,`rgba(0,0,0,${1-t*2})`);
  const v=g.createRadialGradient(360,600,300,360,640,800);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(0,0,0,.7)');R(0,0,W,H,v);
  if(low>1)return;const p=g.createPattern(gr,'repeat');g.save();g.translate(-rnd(Math.floor(clock*18))*160,-rnd(Math.floor(clock*18)+7)*160);g.fillStyle=p;g.fillRect(0,0,W+160,H+160);g.restore()}
@@ -598,6 +604,7 @@ $('pickme').onsubmit=e=>{e.preventDefault();begin()};
 $('a').onclick=()=>choose('a');$('b').onclick=()=>choose('b');
 $('other').onclick=()=>{pick=pick==='a'?'b':'a';late=false;play(pick==='a'?A_:B_)};$('again').onclick=()=>{const id=EP;home();$('ep').value=id;picked=true;epText()};
 $('next').onclick=()=>{const x=LIST.find(x=>x.id>EP);home();$('ep').value=x.id;picked=true;epText();begin()};
+$('fix').onclick=()=>{if(mode!=='end'||!lost)return;pick=CUR.wrong==='a'?'b':'a';play(SEQ[pick]);if(!SEQ[pick].length&&!$('next').hidden)$('next').onclick()};
 $('menu').onclick=()=>toMenu();$('cont').onclick=goOn;
 /* our own step back can arrive after the game was started again: then stay in the game */
 addEventListener('popstate',()=>{const ours=performance.now()-leaving<2000;leaving=-1e9;if(ours){if(mode==='play'||mode==='ask')enterGame()}else if(mode==='end')home();else toMenu(true)});addEventListener('pagehide',()=>{keep();if(mode==='play'||mode==='ask')setP(true);else A?.suspend()});addEventListener('pageshow',e=>{if(e.persisted&&(mode==='start'||mode==='end'))A?.resume()});
