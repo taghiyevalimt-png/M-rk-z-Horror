@@ -28,6 +28,7 @@ python3 tests/release.py
 python3 tests/check.py
 python3 tests/flow.py
 python3 tests/monkey.py
+python3 tests/mini.py
 # только известные папки: посторонний файл не попадёт в открытый репозиторий
 git add -u
 git add index.html version.txt ep old fonts docs episodes tests/*.py tests/fixture tools/*.py tools/*.js tools/*.sh tools/package.json db/*.sql *.sh

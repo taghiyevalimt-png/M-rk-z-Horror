@@ -36,7 +36,7 @@ HOOK = r"""
 window.__T={
  eps:()=>typeof EPISODES!=='undefined'?EPISODES.sort((a,b)=>a.id-b.id):[{id:EP,audio:'vo.mp3?v='+VER,VO,seq:SEQ,ask:'n7',vote:['a','b']}],
  load:async()=>{if(typeof loadAll!=='undefined')await loadAll()},use:async e=>{if(typeof useEpisode!=='undefined')await useEpisode(e.id)},
- S,VER,C,g,show,shot,step,draw,captions,hush,say,spot,setSeq(q){seq=q},setMe(n){me=n},setPaused(p){paused=p},setPick(p){pick=p},
+ S,VER,C,g,show,shot,step,draw,captions,hush,say,spot,setSeq(q){seq=q},setMe(n){me=n},setPaused(p){paused=p},setPick(p){pick=p},setPK(o){PK=o;hs=ha=0},pk:()=>PK,setHD(x){HD=x},shotOf:()=>seq[i],
  st:()=>({mode,i,t,paused,pick,tl,V:V&&V.id,q:Object.keys(SEQ).find(k=>SEQ[k]===seq)}),TAG,audio,voices};
 /* what the story asks for: past(n), talk(k), at(id,n), chat messages. Mistakes there are silent in the game */
 {const USE=window.__USE={past:new Set,bad:new Set};if(typeof EPISODES!=='undefined'){const seen=new WeakSet;
@@ -47,7 +47,8 @@ window.__T={
    chat:(t,o)=>{let h=0;for(const[,ls]of o.m||[]){h+=24+ls.length*36+16;for(const s of ls){g.save();g.font='600 27px "Golos Text",sans-serif';const w=g.measureText(s).width;g.restore();if(w>394)F.add(`chat: "${s}" is ${Math.round(w)} wide, the phone has room for 394: split it into two lines`)}}if(h>620)F.add('chat: too many messages for the phone screen');return L.chat(t,o)}})};
  const use0=__T.use;__T.use=async e=>{wrap(e);await use0(e)};__T.list=()=>LIST;__T.load1=id=>loadEpisode(id)}}
 """
-PROBE = r"""(()=>{ // catches numbers that canvas swallows silently (NaN) and texts painted on the canvas
+PROBE = r"""window.SOLO=1; /* here every episode is looked at alone; the way into the next one is checked in tests/flow.py */
+(()=>{ // catches numbers that canvas swallows silently (NaN) and texts painted on the canvas
  const P=CanvasRenderingContext2D.prototype,X=window.__X={bad:[],texts:new Set(),depth:0,on:false};
  for(const k of Object.getOwnPropertyNames(P)){const d=Object.getOwnPropertyDescriptor(P,k);
   if(typeof d.value==='function'&&k!=='constructor'){P[k]=function(...a){if(X.on){
@@ -70,6 +71,7 @@ DATA = r"""async([e0,sound])=>{ // integrity of one episode: voices, words, shot
  const len1=JSON.stringify(Object.values(e.seq).map(s=>s.map(x=>x.d)));e.build();if(len1!==JSON.stringify(Object.values(e.seq).map(s=>s.map(x=>x.d))))F.push('shots change their length by themselves (Math.random?): the saved place would be lost');await T.use(e);
  for(const x of __USE.past)if(!Number.isInteger(x)||x<1||x>=e.id)F.push(`past(${x}): only episodes before this one can be asked`);
  for(const x of __USE.bad)F.push(x);
+ {const O={};for(const s of e.seq.i||[]){if(s.pick){const m=s.pick,o=Object.keys(m.o||{});if(o.length<2||o.length>3)F.push('pick '+m.id+' needs 2 or 3 options');if(!o.includes(m.def))F.push('pick '+m.id+': def is not one of the options');for(const x of Object.values(m.o))if(x.length>18)F.push('pick '+m.id+': "'+x+'" is longer than 18 letters');if(m.q.length>34)F.push('pick '+m.id+': the question is too long');if(s.d<5||s.d>12)F.push('pick '+m.id+': '+s.d+' s to choose, 5–12 are needed');if(O[m.id])F.push('pick '+m.id+' twice');O[m.id]=o}if(s.hold)O[s.hold.id]=['y','n'];for(const k in s.if||{}){const v=[].concat(s.if[k]);if(!O[k])F.push('if:'+k+' stands before this choice');else if(v.some(x=>!O[k].includes(x)))F.push('if:'+k+': '+v+' is not an option')}}}
  const say={};let prev=null;
  for(const[id,v]of Object.entries(VO)){const p='voice '+id+': ';
   if(!/^[ux]?$/.test(v.fx||''))F.push(p+'fx "'+v.fx+'" is unknown ("", u or x)');
@@ -85,7 +87,7 @@ DATA = r"""async([e0,sound])=>{ // integrity of one episode: voices, words, shot
    if(!Array.isArray(s.amb)||s.amb.length!==2||!s.amb.every(n))F.push(p+'amb must be [volume, frequency]');else if(s.amb[0]<0||s.amb[0]>1||s.amb[1]<20||s.amb[1]>20000)F.push(p+`amb [${s.amb}]: volume is 0…1, frequency 20…20000`);
    for(const x of s.snd||[]){if(!n(x[0]))F.push(p+'sound time is '+x[0]);if(typeof T.S[x[1]]!=='function')F.push(p+'unknown sound "'+x[1]+'"');if(x[0]>s.d)late[p]=(late[p]||0)+1}
    for(const x of s.vo||[]){if(!VO[x[1]]){F.push(p+'unknown voice "'+x[1]+'"');continue}if(!n(x[0])||x[0]>=s.d)F.push(p+'voice '+x[1]+' starts after the shot has ended');line.push([at0+x[0],x[1],q+k]);say[x[1]]=1}
-   if(s.d>7.5||s.d<1)F.push(p+s.d.toFixed(2)+' s: a picture changes every 2–5 s');else if(s.d>5.05)W.push(p+s.d.toFixed(2)+' s, the rule is 2–5 s');if(s.d<1.95)W.push(p+s.d.toFixed(2)+' s, the rule is 2–5 s');at0+=s.d});
+   if(s.d>(s.pick?12:7.5)||s.d<1)F.push(p+s.d.toFixed(2)+' s: a picture changes every 2–5 s');else if(s.d>5.05&&!s.pick)W.push(p+s.d.toFixed(2)+' s, the rule is 2–5 s');if(s.d<1.95)W.push(p+s.d.toFixed(2)+' s, the rule is 2–5 s');at0+=s.d});
   line.forEach((l,k)=>{const end=l[0]+VO[l[1]].d,stop=k+1<line.length?line[k+1][0]:at0;if(end>stop+.02)F.push(`voice ${l[1]} (shot ${l[2]}) is cut ${(end-stop).toFixed(2)} s before its end`)})}
  for(const p in late)W.push(p+late[p]+' sound(s) start after the shot has ended and are never heard');
  for(const q of['a','b']){const c={};for(const s of[...e.seq.i||[],...e.seq[q]||[]])for(const v of s.vo||[])c[v[1]]=(c[v[1]]||0)+1;for(const id in c)if(c[id]>1)F.push(`voice ${id} is said ${c[id]} times on the way ${q}`)}
@@ -116,9 +118,11 @@ RENDER = r"""async([e0,dense])=>{ // every shot at many moments, no exception, n
 
 WATCH = r"""async e0=>{ // watches the whole episode with a fast clock: every word must light up once
  const T=__T,e=T.eps()[e0],F=[];await T.use(e);const cap=document.getElementById('cap'),lit={};T.setPaused(true);T.setMe('Test');
- for(const[q,seq]of Object.entries(e.seq)){if(!seq.length&&e.video)continue;T.setSeq(seq);T.show('play');T.shot(0);T.setPick(q);let n=0,lim=seq.reduce((a,s)=>a+s.d,0)+20;
-  try{while(T.st().mode==='play'&&n++<lim*50){T.step(1/50);const id=T.st().V,o=cap.querySelector('.on');if(id&&o)(lit[id]??=new Set).add(+o.id.slice(1))}}catch(x){F.push(`playing ${q}, shot ${T.st().i}: ${x.message}`)}
-  if(T.st().mode==='play')F.push('sequence '+q+' never ends');const want=q==='i'?'ask':'end';if(T.st().mode!==want)F.push(`after ${q} the screen is ${T.st().mode}, not ${want}`);
+ for(const[q,seq]of Object.entries(e.seq)){if(!seq.length&&e.video)continue;
+ /* small choices inside: every option is taken once, the hold button is kept pressed and is not */
+ const runs=Math.max(1,...seq.map(s=>s.pick?Object.keys(s.pick.o).length:s.hold?2:1));for(let run=0;run<runs;run++){T.setSeq(seq);T.setPK({});T.show('play');T.shot(0);T.setPick(q);let n=0,sum=0,lim=seq.reduce((a,s)=>a+s.d,0)+20;
+  try{while(T.st().mode==='play'&&n++<lim*50){const z=T.shotOf();if(z.pick&&!(z.pick.id in T.pk())&&T.st().t>1){const o=Object.keys(z.pick.o);T.pk()[z.pick.id]=o[run%o.length]}T.setHD(run%2?0:1);T.step(1/50);const id=T.st().V,o=cap.querySelector('.on');if(id&&o)(lit[id]??=new Set).add(+o.id.slice(1))}}catch(x){F.push(`playing ${q}, shot ${T.st().i}: ${x.message}`)}
+  if(T.st().mode==='play')F.push('sequence '+q+' never ends');const want=q==='i'?'ask':'end';if(T.st().mode!==want)F.push(`after ${q} the screen is ${T.st().mode}, not ${want}`);if(q==='i'&&runs>1){const L=n/50;if(L<60||L>160)F.push(`way ${run} lasts ${L.toFixed(0)} s`);const K=T.pk();for(const s of seq)for(const k of['pick','hold'])if(s[k]&&!(s[k].id in K))F.push(k+' '+s[k].id+' was never decided');for(const s of seq)if(s.hold&&K[s.hold.id]!==(run%2?'n':'y'))F.push(`hold ${s.hold.id}: way ${run} gives ${K[s.hold.id]}`)}}
   if(q==='i')for(let k=0;k<250&&T.st().mode==='ask';k++){T.step(1/50);const id=T.st().V,o=cap.querySelector('.on');if(id&&o)(lit[id]??=new Set).add(+o.id.slice(1))}
   if(q==='i'&&T.st().mode==='ask'){let k=0;T.setPaused(false);for(;k<1800&&T.st().mode==='ask';k++)T.step(1/50);k=k/50+5;if(k<29.5||k>30.5)F.push('time to choose is '+k.toFixed(1)+' s, not 30');if(T.st().q!==e.timeout)F.push('when the time is out the story goes to '+T.st().q+', timeout says '+e.timeout);T.hush();T.setPaused(true)}}
  for(const q in e.seq)for(const s of e.seq[q])for(const[,id]of s.vo||[])e.VO[id]?.w.forEach((w,j)=>{if(!lit[id]?.has(j))F.push(`voice ${id}: the word "${w[1]}" never lights up`)});
@@ -197,7 +201,7 @@ async def main():
     async def page_(r):
         s = open(os.path.join(ROOT, 'index.html'), encoding='utf-8').read()
         if 'window.otaq=' not in s: fail('window.otaq= not found in index.html: the check cannot look inside'); 
-        await r.fulfill(body=s.replace('window.otaq=', HOOK + 'window.otaq=', 1), content_type='text/html; charset=utf-8')
+        await r.fulfill(body=s.replace('nextEp=()=>LIST', 'nextEp=()=>window.SOLO?undefined:LIST', 1).replace('window.otaq=', HOOK + 'window.otaq=', 1), content_type='text/html; charset=utf-8')
     async def outside(r):
         h = r.request.url
         if h.startswith(U): await r.fallback()
@@ -305,10 +309,9 @@ async def main():
             async def lost(q):   # the wrong choice: scare, lose screen with the right choice, then the story goes on
                 await g.evaluate('([k,q])=>{const s=__T.eps()[k].seq[q];otaq.at(q,s.length-1,.1);__T.setPaused(false);__T.step(s.at(-1).d)}', [k, q]); await g.wait_for_selector('#fix', state='visible'); tx = await g.inner_text('#end')
                 if 'Uduzdunuz, başqa seçimlə davam edin:' not in ' '.join(tx.split()) or not await g.evaluate("([k,q])=>fix.lastChild.data===__T.eps()[k].choices[q==='a'?'b':'a']&&fix.firstChild.textContent===(q==='a'?'B':'A')", [k, q]): fail(f'lose screen shows: {tx}')
-                for z in ('#res', '#other', '#again', '#next', '#menu'):
+                for z in ('#res', '#other', '#again', '#menu'):
                     if await g.is_visible(z): fail(f'{z} on the lose screen')
-                await g.evaluate("()=>{window.__nx=next.onclick;next.onclick=()=>{}}")   # stay in this episode
-                await g.click('#fix'); await g.evaluate("()=>{next.onclick=window.__nx}"); await g.wait_for_selector('#end', state='visible'); await g.wait_for_selector('#res', state='visible')
+                await g.click('#fix'); await g.wait_for_selector('#end', state='visible'); await g.wait_for_selector('#res', state='visible')
                 if await g.is_visible('#fix') or not (await g.inner_text('#ch')).startswith('B:' if q == 'a' else 'A:'): fail('after the lose screen the story does not go on with the right choice')
             if wr == 'a': await lost('a')
             elif await g.evaluate('k=>!__T.eps()[k].seq.a.length', k):   # a film: the end screen at once

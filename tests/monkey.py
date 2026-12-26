@@ -71,7 +71,7 @@ const node=(c,x={})=>Object.assign({connect:n=>n,disconnect(){},gain:new Par(1),
 class AudioCtx{constructor(){if(window.NOAUDIO)throw Error('no audio');this.state='suspended';this.sampleRate=48000;this.ct=0;this.destination=node(this);this.q=[];AC.push(this);if(AC.filter(a=>a.state!=='closed').length>1)FAIL('два AudioContext');this.resume()}
  get currentTime(){return this.ct}
  set_(s){if(this.state!==s&&this.state!=='closed'){this.state=s;this.onstatechange&&this.onstatechange()}}
- op(s){if(this.state==='closed')return Promise.reject(new DOMException('closed','InvalidStateError'));const p=(this.last||Promise.resolve()).then(()=>lag(5,ST.slowaudio?1500:120)).then(()=>{if(s==='running'&&this.block)return;this.set_(s)});this.last=p;return p}
+ op(s){if(this.state==='closed')return Promise.reject(new DOMException('closed','InvalidStateError'));const p=(this.last||Promise.resolve()).then(()=>lag(5,ST.slowaudio?1500:120)).then(()=>{if(s==='running'&&this.block)return;this.set_(s)});this.last=p;this.pn=(this.pn||0)+1;p.then(()=>this.pn--,()=>this.pn--);return p}
  resume(){return this.op('running')}suspend(){return this.op('suspended')}
  createGain(){return node(this)}createDynamicsCompressor(){return node(this)}createBiquadFilter(){return node(this)}createDelay(){return node(this)}createBuffer(a,n,r){return{duration:n/r,getChannelData:()=>new Float32Array(8)}}
  createOscillator(){return node(this,{start(){},stop(){}})}
@@ -94,19 +94,19 @@ function check(frame){const m=G.mode,g=m==='play'||m==='ask';ST.modes[m]=(ST.mod
  if(!g&&G.paused)FAIL('пауза осталась на экране '+m);
  if(live.size>1)FAIL('два голоса сразу');if(!g&&live.size)FAIL('голос на экране '+m);
  if(raf.length!==1)FAIL('циклов кадра: '+raf.length);
- if(G.A&&!G.A.block&&G.A.state!=='closed'){const w=hid||(G.paused&&g)?'suspended':'running';hold('snd',G.A.state!==w,4000,()=>`звук ${G.A.state}, нужно ${w} (mode ${m}, пауза ${G.paused}, скрыта ${hid})`)}else delete since.snd;
+ if(G.A&&!G.A.block&&G.A.state!=='closed'){const w=hid||(G.paused&&g)?'suspended':'running';/* commands still waiting in the queue are not a fault: only the state after the last one counts */hold('snd',G.A.state!==w&&!G.A.pn,4000,()=>`звук ${G.A.state}, нужно ${w} (mode ${m}, пауза ${G.paused}, скрыта ${hid})`)}else delete since.snd;
  hold('lock',!hid&&LK!==(g&&!G.paused?1:0),1500,()=>`экран не гаснет: замков ${LK} (mode ${m}, пауза ${G.paused})`);
  hold('busy',G.busy,65000,'кнопки заблокированы больше минуты');if(!G.busy&&['who','ep','go','cont','pin','newname'].some(k=>$(k).disabled))FAIL('кнопка осталась отключённой');hold('enter',$('enter').disabled,30000,'«Daxil ol» отключена');
  const p=[m,G.q,G.i,G.t,G.tl,G.EP].join();hold('move',g&&!G.paused&&!hid&&p===pos,3200,()=>'история стоит: '+p);pos=p;
  if(m==='ask'&&!(G.tl>=0&&G.tl<=30))FAIL('таймер '+G.tl);
  if(g){const n=G.EP;if($('ask').querySelector('h2').textContent!==G.CUR.question||G.CUR.id!==n||!G.SIG.startsWith(n+':'))FAIL('вопрос не от серии '+n);if(+$('ep').value!==n)FAIL(`играет серия ${n}, выбрана ${$('ep').value}`);if($('who').value!==G.me)FAIL('играет не тот игрок');if(G.A&&!G.VB)FAIL('игра без голосов');if(G.VB&&+G.VB.mp3!==n)FAIL('голоса чужой серии')}
- const V=G.V;if(frame&&V&&V.a!=null&&G.A.state==='running'&&!G.paused&&!hid){const d=V.t-(G.A.ct-V.a);hold('sync',d<-.15||d>.45,600,()=>`субтитры и голос разошлись на ${d.toFixed(2)} с`);
+ const V=G.V;if(frame&&V&&V.a!=null&&!G.A.pn&&G.A.state==='running'&&!G.paused&&!hid){const d=V.t-(G.A.ct-V.a);hold('sync',d<-.15||d>.45,600,()=>`субтитры и голос разошлись на ${d.toFixed(2)} с`);
   const v=G.VO[V.id];if(!v)FAIL('нет голоса '+V.id);else{if(V.t<v.d-.1&&!live.size)FAIL('субтитры без голоса '+V.id);for(const s of live)if(Math.abs(s.o-(G.A.ct-V.a-(G.A.ct-s.at))-v.o)>.06)FAIL('звучит не то место файла');const w=v.w.filter(x=>x[0]<=V.t+.04).pop(),on=$('cap').querySelector('.on');if(V.i>=0&&w&&!($('cap').textContent.includes(w[1])))FAIL('слова нет в субтитрах: '+w[1])}}
  if(!V&&$('cap').textContent)FAIL('субтитры остались');
  if(G.pend().some(v=>v.who===G.GUEST))FAIL('гость в очереди голосов');
  // первый выбор игрока запоминаем отдельно от игры
  if(was==='ask'&&m==='play'&&!G.late&&G.me!==G.GUEST){const k=G.me+'|'+G.EP;if(!(k in ST.exp)||(ST.exp[k]!==G.pick&&!(k in ST.votes)&&!G.pend().some(v=>v.who===G.me&&v.ep===G.EP&&v.k!==G.pick)))ST.exp[k]=G.pick}
- if(m==='end'&&G.lost!==(vis($('fix'))))FAIL('кнопка правильного выбора не на своём экране');if(m==='end'&&G.lost&&(G.pick!==G.CUR.wrong||vis($('res'))||vis($('again'))||vis($('other'))||vis($('next'))))FAIL('лишнее на экране проигрыша');if(m==='end'&&!G.lost&&G.pick===G.CUR.wrong)FAIL('неправильный выбор прошёл дальше');if(m==='end'&&!G.lost&&!$('ch').textContent.startsWith(G.pick.toUpperCase()+':'))FAIL('итог не той концовки');was=m}
+ if(m==='end'&&G.lost!==(vis($('fix'))))FAIL('кнопка правильного выбора не на своём экране');if(m==='end'&&G.lost&&(G.pick!==G.CUR.wrong||vis($('res'))||vis($('again'))||vis($('other'))))FAIL('лишнее на экране проигрыша');if(m==='end'&&!G.lost&&G.pick===G.CUR.wrong)FAIL('неправильный выбор прошёл дальше');if(m==='end'&&!G.lost&&!$('ch').textContent.startsWith(G.pick.toUpperCase()+':'))FAIL('итог не той концовки');was=m}
 async function tick(ms,step=100){const end=ST.now+ms;if(ST.slowfps)step=Math.max(step,450);while(ST.now<end&&!ERR.length){const d=Math.min(step*(.5+rnd()*.5),end-ST.now);ST.now+=d;for(const a of AC)a.tick(d/1000);
   let due;while((due=T.filter(x=>x.at<=ST.now).sort((a,b)=>a.at-b.at)[0])){T=T.filter(x=>x!==due);due.f();await micro()}
   if(!hid){fr++;const q=raf;raf=[];q.forEach(f=>f(ST.now))}await micro();check(!hid)}}
@@ -121,7 +121,7 @@ const visible=v=>{if(hid===!v)return;hid=!v;document.dispatchEvent(new Event('vi
 const KEYS=['Space','Enter','Escape','KeyA','KeyB','ArrowLeft','ArrowRight','KeyM','KeyF','Tab'];
 const ACT={
  tap(){const b=any(btns());return b?tapOn(b):''},
- main(){const m=G.mode,k=m==='start'?(!$('gate').hidden?'enter':vis($('cont'))&&P(.6)?'cont':'go'):m==='ask'?any(['a','b']):m==='end'?any(['again','other','next','fix']):G.paused?'hold':'';const e=k&&$(k);if(!e||!vis(e))return'';if(m==='start'&&!$('gate').hidden)set($('code'),ST.code);if(vis($('who'))&&!$('who').value)set($('who'),'Test Bir');if(vis($('pin')))set($('pin'),PIN());return tapOn(e)},
+ main(){const m=G.mode,k=m==='start'?(!$('gate').hidden?'enter':vis($('cont'))&&P(.6)?'cont':'go'):m==='ask'?any(['a','b']):m==='end'?any(['again','other','fix']):G.paused?'hold':'';const e=k&&$(k);if(!e||!vis(e))return'';if(m==='start'&&!$('gate').hidden)set($('code'),ST.code);if(vis($('who'))&&!$('who').value)set($('who'),'Test Bir');if(vis($('pin')))set($('pin'),PIN());return tapOn(e)},
  point(){return tapAt(rnd()*innerWidth,rnd()*innerHeight)},
  who(){const o=[...$('who').options].filter(o=>!o.disabled);if(!o.length)return'';const v=any(o).value;set($('who'),v);return v},
  ep(){const v=any(['1','2','3']);set($('ep'),v);return v},
@@ -152,7 +152,7 @@ window.RUN=async(n,only)=>{if(!window.up){window.up=1;await boot()}
   ST.log[ST.log.length-1]+=' → '+G.mode+(G.paused?' пауза':'')+(hid?' скрыта':'')+' '+G.EP+G.q+G.i}
  save();return{err:ERR,step:ST.step,log:ST.log}};
 // конец: связь вернулась, каждый голос должен дойти
-window.LAST=async()=>{if(!window.up){window.up=1;await boot()}visible(true);ST.net='ok';ST.slowaudio=ST.slowback=false;for(let k=0;k<90&&G.busy&&!ERR.length;k++)await tick(1000);await tick(300);if(G.mode==='play'||G.mode==='ask')tapOn($('menu'));else if(G.mode==='end')tapOn($('again'));await tick(70000);dispatchEvent(new Event('online'));await tick(60000);
+window.LAST=async()=>{if(!window.up){window.up=1;await boot()}visible(true);ST.net='ok';ST.slowaudio=ST.slowback=false;for(let k=0;k<90&&G.busy&&!ERR.length;k++)await tick(1000);await tick(300);if(G.mode==='end'&&G.lost){/* only the right choice is offered here: the story goes on with it */tapOn($('fix'));await tick(9000);for(let k=0;k<90&&G.busy;k++)await tick(1000)}if(G.mode==='play'||G.mode==='ask')tapOn($('menu'));else if(G.mode==='end')tapOn($('again'));await tick(70000);dispatchEvent(new Event('online'));await tick(60000);
  for(const v of G.pend()){if(ST.tok[G.tokenOf(v.who)||v.tok])FAIL('голос не ушёл: '+JSON.stringify(v))}
  for(const k in ST.exp){const[n,e]=k.split('|');if(!(k in ST.votes)&&!G.pend().some(v=>v.who===n&&v.ep===+e))FAIL('голос потерян: '+k);}
  if(G.mode!=='start')FAIL('не вернулись в меню');if($('gate').hidden){set($('who'),'Qonaq');for(let k=0;k<12&&G.mode==='start'&&!ERR.length;k++){tapOn($('go'));for(let j=0;j<60&&G.busy;j++)await tick(1000)}if(G.mode!=='play')FAIL('после всех действий игра не начинается: '+$('err2').textContent)}
@@ -182,7 +182,7 @@ async def play(b,seed,steps,pre=''):
     except Exception as e:r={'err':['проверка остановилась: '+repr(e)[:300]],'log':[],'step':-1}
     await c.close();return r
 async def main():
-    a=sys.argv[1:];seeds=list(range(int(a[0].split('-')[0]),int(a[0].split('-')[-1])+1)) if a else [2,3,5,7,212,217,229,233];steps=int(a[1]) if len(a)>1 else 150
+    a=sys.argv[1:];seeds=list(range(int(a[0].split('-')[0]),int(a[0].split('-')[-1])+1)) if a else [2,3,5,7,212,217,229,233,*range(300,330)];steps=int(a[1]) if len(a)>1 else 150
     bad=0;modes={};t0=time.time()
     async with async_playwright() as p:
         b=await p.chromium.launch()
