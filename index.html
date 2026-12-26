@@ -160,7 +160,7 @@ body{background:#050b0d;color:#f3efe2}#c{left:0;width:100%}
 <script>
 /* separate and old-fashioned on purpose: it must work even when the game below cannot start.
    Phones whose browser is too old for the main code get the same game translated by tools/old.js */
-var OLDJS='old/game-c3ae8797.js';
+var OLDJS='old/game-c1d86175.js';
 function oldGame(){if(window.otaq)return;var e=document.getElementById('err'),last='';
 function sick(){if(window.otaq)return;if(e)e.textContent='Oyun açılmadı. İnterneti yoxla və səhifəni yenidən aç. Kömək etməsə, brauzeri (Android-də System WebView və Chrome-u) yenilə.';
 function look(){var x=new XMLHttpRequest();x.open('GET','version.txt?t='+(+new Date()));x.onload=function(){var v=(x.responseText||'').replace(/\s/g,'');if(x.status===200&&last&&v!==last)location.reload();last=last||v};x.send()}
@@ -179,7 +179,7 @@ const mem={},store={get(k){if(k in mem)return mem[k];try{return localStorage.get
 if(store.get('mh-gen')!=='2'){for(const k of['mh-spot','mh-done','mh-seen','mh-pend'])store.set(k,'');store.set('mh-gen','2')}
 const rpc=async(fn,body)=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),12000);try{const r=await fetch(API+fn,{method:'POST',signal:c.signal,headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(body)});if(!r.ok)throw Error(r.status);return await r.json()}finally{clearTimeout(t)}};
 /* new episodes reach every installed app by themselves: when the game opens or comes back to the screen it compares versions */
-const VER='20261226113947';let busy=false;
+const VER='20261226120545';let busy=false;
 async function fresh(){const no=()=>mode!=='start'||busy||$('pin').value||$('newname').value||(!$('gate').hidden&&document.activeElement===$('code'));if(no())return;try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();
  /* the hosting may serve an old page or an old version.txt for about 10 minutes, and its servers may disagree:
     only a later version counts (publish.sh and rollback.sh always give a later one), each is tried once in 11 minutes */
@@ -491,8 +491,9 @@ function captions(dt){if(!V)return;const pn=performance.now();if(CUR.video){V.t+
    In such an episode VO[..].o is also the moment of the line in the film ---------- */
 let FV=null,FQ=null,FB='',fpart=0,TR=null,TG=null,t0=0,fc=-1,fn=0,sk=-1e9,TL=[],END=0,FERR=0;
 /* one choice of an episode may be wrong (wrong:'b'): its branch is the short scare. In a film episode it lies in the same video and the same sound file, scare seconds from their beginning */
-let SL=[],SE=0,lost=false;
-const isFilm=()=>!!(CUR&&CUR.video),filmSeq=()=>seq===INTRO||!!(CUR&&CUR.wrong&&seq===SEQ[CUR.wrong]),fend=()=>seq===INTRO?END:SE,fpos=()=>mode==='ask'?END+12-tl:((seq===INTRO?TL:SL)[i]||0)+t;
+/* seconds to choose; then the story goes on by e.timeout, the right choice */
+const ASK=30;let SL=[],SE=0,lost=false;
+const isFilm=()=>!!(CUR&&CUR.video),filmSeq=()=>seq===INTRO||!!(CUR&&CUR.wrong&&seq===SEQ[CUR.wrong]),fend=()=>seq===INTRO?END:SE,fpos=()=>mode==='ask'?END+ASK-tl:((seq===INTRO?TL:SL)[i]||0)+t;
 function reelEl(){if(FV)return FV;const v=FV=document.createElement('video');v.muted=true;v.defaultMuted=true;v.playsInline=true;for(const k of['muted','playsinline','webkit-playsinline'])v.setAttribute(k,'');v.preload='auto';v.tabIndex=-1;v.setAttribute('aria-hidden','true');v.style.cssText='position:absolute;left:0;top:0;width:2px;height:2px;opacity:.01;pointer-events:none;z-index:-1';$('stage').appendChild(v);return v}
 /* the whole file first: then nothing stops the film in the middle, and any place can be opened at once */
 function reel(){if(FQ||!isFilm())return FQ;const e=CUR,c=new AbortController();let w;fpart=0;FERR=0;const beat=()=>{alive=performance.now();clearTimeout(w);w=setTimeout(()=>c.abort(),15000)};beat();
@@ -505,7 +506,8 @@ function cut(){if(TR){const n=TR,q=TG;TR=TG=null;try{q.gain.setTargetAtTime(0,A.
 function track(p){const was=FV&&!FV.paused;if(TR)try{TG.gain.setTargetAtTime(0,A.currentTime,.02);TR.stop(A.currentTime+.15)}catch{}TR=TG=null;if(p<0)p=0;if(p>VB.duration-.1)return;const n=A.createBufferSource(),q=A.createGain();n.buffer=VB;q.gain.value=0;q.gain.setTargetAtTime(1,A.currentTime,.02);n.connect(q).connect(flm);n.start(0,p);TR=n;TG=q;t0=A.currentTime-p;return was}
 /* every frame: returns how far the story may go */
 function reelStep(dt){if(!isFilm()||!(mode==='play'&&filmSeq()||mode==='ask'))return dt;const w=fpos()+dt,n=performance.now();
- if(VB&&A&&A.state==='running'){if(A.currentTime!==fc){fc=A.currentTime;fn=n}
+ /* the question may last longer than the pause before the scare in the same sound file */
+ if(mode==='ask'&&CUR.scare&&w>CUR.scare-1){if(TR){cut();amb(.045,2000)}}else if(VB&&A&&A.state==='running'){if(A.currentTime!==fc){fc=A.currentTime;fn=n}
   if(!TR||Math.abs(A.currentTime-t0-w)>.4){if(w<VB.duration-.1)track(w)}else if(mode==='play'&&n-fn<500)dt=Math.max(0,A.currentTime-t0-fpos())}
  if(FV&&CUR.ready){if(mode==='ask'){if(!FV.paused)FV.pause();if(Math.abs(FV.currentTime-END)>.4&&!FV.seeking&&n-sk>500){sk=n;FV.currentTime=Math.max(0,END-.03)}}
   else{const p=fpos()+dt,d=FV.currentTime-p;if(FV.paused&&!paused&&p<fend()-.05&&n-sk>120){sk=n;reelPlay()}
@@ -560,14 +562,14 @@ function setP(p){const g=mode==='play'||mode==='ask';if(!p&&g&&gone())p=true;if(
 function choose(k,timeout){if(mode!=='ask'||paused||(!timeout&&performance.now()-unp<400))return;pick=k;late=!!timeout;saved=null;
  if(token&&!timeout&&!done_(me)[EP]){if(!pend().some(v=>v.who===me&&v.ep===EP))setPend([...pend(),{who:me,ep:EP,k,tok:token}]);setDone(me,{[EP]:k})}else if(!token&&me===GUEST&&!timeout)setDone(me,{[EP]:k});
  if(token)saved=flush();play(k==='a'?A_:B_)}
-function done(){if(seq===INTRO){show('ask');tl=12;hb=0;say(CUR.ask);$('ask').focus({preventScroll:true})}else if(CUR.wrong&&seq===SEQ[CUR.wrong])lose();else{cut();forget();if(!seen_(me).includes(EP))store.set('mh-seen',JSON.stringify({...store.json('mh-seen',{}),[me]:[...seen_(me),EP]}));hush();show('end');awake(false);amb(.12,900);$('ch').textContent=CUR.ends[pick];$('next').hidden=!LIST.some(x=>x.id>EP);$('fix').hidden=true;$('again').hidden=false;$('end').firstChild.textContent='Davamı var';$('other').hidden=!A_.length||!!CUR.wrong;$('again').className=$('next').hidden&&$('other').hidden?'go':'alt';$('other').className=$('next').hidden?'go':'alt';$('end').scrollTop=0;results()}}
+function done(){if(seq===INTRO){show('ask');tl=ASK;hb=0;say(CUR.ask);$('ask').focus({preventScroll:true})}else if(CUR.wrong&&seq===SEQ[CUR.wrong])lose();else{cut();forget();if(!seen_(me).includes(EP))store.set('mh-seen',JSON.stringify({...store.json('mh-seen',{}),[me]:[...seen_(me),EP]}));hush();show('end');awake(false);amb(.12,900);$('ch').textContent=CUR.ends[pick];$('next').hidden=!LIST.some(x=>x.id>EP);$('fix').hidden=true;$('again').hidden=false;$('end').firstChild.textContent='Davamı var';$('other').hidden=!A_.length||!!CUR.wrong;$('again').className=$('next').hidden&&$('other').hidden?'go':'alt';$('other').className=$('next').hidden?'go':'alt';$('end').scrollTop=0;results()}}
 /* after the wrong choice: the right one is offered and the story goes on with it. The place stays saved at the scare until then, the first choice stays the vote */
 function lose(){const k=CUR.wrong==='a'?'b':'a';hush();if(FV)FV.pause();if(!isFilm())cut();show('end');lost=true;awake(false);amb(0,900);$('end').firstChild.textContent='Uduzdunuz,';$('ch').textContent='başqa seçimlə davam edin:';$('fix').firstChild.textContent=k.toUpperCase();$('fix').lastChild.data=CUR.choices[k];$('fix').hidden=false;for(const x of['res','note','next','other','again'])$(x).hidden=true;$('end').scrollTop=0}
 /* on a slow phone the next frame may come after the beginning of a voice: order it ahead of time, so that no first word is cut */
 function cue(dt,live){const s=seq[i],ahead=dt>.05?Math.min(dt,.6):0;while(s.vo&&ci<s.vo.length&&s.vo[ci][0]<=t+ahead){const v=s.vo[ci++],x=t-v[0];say(v[1],live&&x>.02&&x<.3?0:x)}}
 function step(dt,live){dt=reelStep(dt);clock+=dt;kick=Math.max(0,kick-dt*2.2);captions(dt);
  if(mode==='play'){t+=dt;const s=seq[i];while(si<s.snd.length&&s.snd[si][0]<=t)S[s.snd[si++][1]]();cue(dt,live);if(t>=s.d){const x=t-s.d;if(i+1<seq.length){shot(i+1);if(x>.05)t=Math.min(x,seq[i].d*.5);cue(dt,live)}else done()}}
- else if(mode==='ask'){tl-=dt;hb-=dt;if(hb<0){S.heart();hb=mix(.45,1,cl(tl/12))}$('tm').firstChild.style.transform=`scaleX(${cl(tl/12)})`;if(tl<=0)choose(CUR.timeout,true)}else idle+=dt;if(lastKeep){lastKeep=0;keep()}}
+ else if(mode==='ask'){tl-=dt;hb-=dt;if(hb<0){S.heart();hb=mix(.45,1,cl(tl/12))}$('tm').firstChild.style.transform=`scaleX(${cl(tl/ASK)})`;if(tl<=0)choose(CUR.timeout,true)}else idle+=dt;if(lastKeep){lastKeep=0;keep()}}
 function fit(){const r=C.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);const q=Math.min(1,1800/(r.height*d||1)),k=Math.min(1,Math.max([1,.75,.5][low],360/(r.width*d*q||1))),w=Math.round(r.width*d*q*k),h=Math.round(r.height*d*q*k);if(C.width!==w||C.height!==h){C.width=w;C.height=h}
  /* on a phone the canvas covers the soft glow: a blurred layer nobody sees still costs memory and time */
  $('glow').style.display=innerWidth<=C.clientWidth+2?'none':''}
@@ -624,7 +626,7 @@ document.addEventListener('visibilitychange',()=>{const inGame=mode==='play'||mo
 if(ios){addEventListener('focusout',()=>setTimeout(()=>{if(!/INPUT|SELECT/.test(document.activeElement?.tagName))scrollTo(0,0)},100));
  if(!navigator.audioSession)$('start').querySelector('.s').append(' Səs gəlmirsə, iPhone-un yan tərəfindəki səssiz rejim düyməsini yoxla.')}}
 addEventListener('beforeinstallprompt',e=>{if(/Android/.test(navigator.userAgent))return;e.preventDefault();const p=$('inst'),b=document.createElement('button');b.type='button';b.className='alt';b.style.width='100%';b.textContent='Kompüterə quraşdır';b.onclick=()=>{e.prompt();p.hidden=true};p.replaceChildren(b);p.hidden=false});
-window.otaq={snd:()=>A&&A.state,who(n){me=n},use:useEpisode,at(q,n,x){seq=SEQ[q];show('play');hush();shot(n);kick=0;step(x);kick=0;paused=true;captions(0);draw()},len:()=>[INTRO,A_,B_].map(q=>q.map(s=>+s.d.toFixed(1))),vb:()=>VB&&VB.duration};
+window.otaq={track:()=>!!TR,snd:()=>A&&A.state,who(n){me=n},use:useEpisode,at(q,n,x){seq=SEQ[q];show('play');hush();shot(n);kick=0;step(x);kick=0;paused=true;captions(0);draw()},len:()=>[INTRO,A_,B_].map(q=>q.map(s=>+s.d.toFixed(1))),vb:()=>VB&&VB.duration};
 requestAnimationFrame(loop);fresh();eps();useEpisode(+$('ep').value).catch(()=>{});
 {const c=store.get('mh-code');if(c){$('code').value=c;enter(c,true)}}
 }</script><script>oldGame()</script></body></html>

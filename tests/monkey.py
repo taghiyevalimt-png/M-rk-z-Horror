@@ -98,7 +98,7 @@ function check(frame){const m=G.mode,g=m==='play'||m==='ask';ST.modes[m]=(ST.mod
  hold('lock',!hid&&LK!==(g&&!G.paused?1:0),1500,()=>`экран не гаснет: замков ${LK} (mode ${m}, пауза ${G.paused})`);
  hold('busy',G.busy,65000,'кнопки заблокированы больше минуты');if(!G.busy&&['who','ep','go','cont','pin','newname'].some(k=>$(k).disabled))FAIL('кнопка осталась отключённой');hold('enter',$('enter').disabled,30000,'«Daxil ol» отключена');
  const p=[m,G.q,G.i,G.t,G.tl,G.EP].join();hold('move',g&&!G.paused&&!hid&&p===pos,3200,()=>'история стоит: '+p);pos=p;
- if(m==='ask'&&!(G.tl>=0&&G.tl<=12))FAIL('таймер '+G.tl);
+ if(m==='ask'&&!(G.tl>=0&&G.tl<=30))FAIL('таймер '+G.tl);
  if(g){const n=G.EP;if($('ask').querySelector('h2').textContent!==G.CUR.question||G.CUR.id!==n||!G.SIG.startsWith(n+':'))FAIL('вопрос не от серии '+n);if(+$('ep').value!==n)FAIL(`играет серия ${n}, выбрана ${$('ep').value}`);if($('who').value!==G.me)FAIL('играет не тот игрок');if(G.A&&!G.VB)FAIL('игра без голосов');if(G.VB&&+G.VB.mp3!==n)FAIL('голоса чужой серии')}
  const V=G.V;if(frame&&V&&V.a!=null&&G.A.state==='running'&&!G.paused&&!hid){const d=V.t-(G.A.ct-V.a);hold('sync',d<-.15||d>.45,600,()=>`субтитры и голос разошлись на ${d.toFixed(2)} с`);
   const v=G.VO[V.id];if(!v)FAIL('нет голоса '+V.id);else{if(V.t<v.d-.1&&!live.size)FAIL('субтитры без голоса '+V.id);for(const s of live)if(Math.abs(s.o-(G.A.ct-V.a-(G.A.ct-s.at))-v.o)>.06)FAIL('звучит не то место файла');const w=v.w.filter(x=>x[0]<=V.t+.04).pop(),on=$('cap').querySelector('.on');if(V.i>=0&&w&&!($('cap').textContent.includes(w[1])))FAIL('слова нет в субтитрах: '+w[1])}}
