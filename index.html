@@ -166,7 +166,7 @@ body{background:#050b0d;color:#f3efe2}#c{left:0;width:100%}
 <script>
 /* separate and old-fashioned on purpose: it must work even when the game below cannot start.
    Phones whose browser is too old for the main code get the same game translated by tools/old.js */
-var OLDJS='old/game-44c17f65.js';
+var OLDJS='old/game-59208e38.js';
 function oldGame(){if(window.otaq)return;var e=document.getElementById('err'),last='';
 function sick(){if(window.otaq)return;if(e)e.textContent='Oyun açılmadı. İnterneti yoxla və səhifəni yenidən aç. Kömək etməsə, brauzeri (Android-də System WebView və Chrome-u) yenilə.';
 function look(){var x=new XMLHttpRequest();x.open('GET','version.txt?t='+(+new Date()));x.onload=function(){var v=(x.responseText||'').replace(/\s/g,'');if(x.status===200&&last&&v!==last)location.reload();last=last||v};x.send()}
@@ -181,13 +181,13 @@ const $=i=>document.getElementById(i),C=$('c'),g=C.getContext('2d'),W=720,H=1280
 /* ---------- team server: the key below is public by design, every call also needs the team code ---------- */
 const API='https://cgwmfwkfasmwyqivnsqr.supabase.co/rest/v1/rpc/',KEY='sb_publishable_8o5mZ5Ykxin7eZsbDwhRUw_H0Yc94sx';let EP=0;
 const mem={},store={get(k){if(k in mem)return mem[k];try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v);delete mem[k]}catch{mem[k]=v}},json(k,d){try{return JSON.parse(this.get(k))||d}catch{return d}}};
-/* 26.12.2026: the trial episodes are gone, and with them the places, choices and unsent votes kept on this phone */
-if(store.get('mh-gen')!=='2'){for(const k of['mh-spot','mh-done','mh-seen','mh-pend'])store.set(k,'');store.set('mh-gen','2')}
+/* 27.12.2026: all the episodes are made anew from the first one: the places, choices and unsent votes kept on this phone belong to the old ones */
+if(store.get('mh-gen')!=='3'){for(const k of['mh-spot','mh-done','mh-seen','mh-pend'])store.set(k,'');store.set('mh-gen','3');store.set('mh-ep2','1')}
 /* 26.12.2026: episode 2 was made anew and the old 3 removed. What this phone remembers about them belongs to the old ones */
 if(store.get('mh-ep2')!=='1'){const old=n=>+n===2||+n===3,d=store.json('mh-done',{}),q=store.json('mh-seen',{}),s=store.json('mh-spot',null);for(const n of Object.keys(d))for(const k of Object.keys(d[n]||{}))if(old(k))delete d[n][k];for(const n of Object.keys(q))if(Array.isArray(q[n]))q[n]=q[n].filter(x=>!old(x));store.set('mh-done',JSON.stringify(d));store.set('mh-seen',JSON.stringify(q));{const p=store.json('mh-pend',[]).filter(v=>!old(v.ep));store.set('mh-pend',p.length?JSON.stringify(p):'')}if(s&&old(String(s.sig).split(':')[0]))store.set('mh-spot','');store.set('mh-ep2','1')}
 const rpc=async(fn,body)=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),12000);try{const r=await fetch(API+fn,{method:'POST',signal:c.signal,headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(body)});if(!r.ok)throw Error(r.status);return await r.json()}finally{clearTimeout(t)}};
 /* new episodes reach every installed app by themselves: when the game opens or comes back to the screen it compares versions */
-const VER='20261227171931';let busy=false;
+const VER='20261227183724';let busy=false;
 async function fresh(){const no=()=>mode!=='start'||busy||$('pin').value||$('newname').value||(!$('gate').hidden&&document.activeElement===$('code'));if(no())return;try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();
  /* the hosting may serve an old page or an old version.txt for about 10 minutes, and its servers may disagree:
     only a later version counts (publish.sh and rollback.sh always give a later one), each is tried once in 11 minutes */
@@ -213,7 +213,7 @@ function flush(){if(flushing)more=1;return flushing=flushing||(async()=>{do{more
  else{let alive=1;try{alive=await rpc('my_votes',{p_token:tk})}catch{}if(alive===null){if(tokenOf(v.who)===tk)setToken(v.who,'');setPend(pend().map(x=>x.who===v.who&&x.tok===tk?{...x,tok:''}:x))}}}}while(more)})().finally(()=>{flushing=null})}
 addEventListener('online',()=>flush());
 /* episodes on the start screen: the unfinished one, else the first not seen, else the newest */
-function eps(keepPick){const n=$('who').value,d=done_(n),sn=seen_(n),s=spot(),old=+$('ep').value,was=x=>d[x.id]||sn.includes(x.id),un=LIST.find(x=>!was(x));
+function eps(keepPick){$('go').disabled=!LIST.length;if(!LIST.length){/* between two seasons there may be no episode at all */$('epbox').hidden=$('cont').hidden=true;$('ept').firstChild.textContent='Yeni birinci seriya hazırlanır.';$('ept').lastChild.textContent=' Hazır olanda burada görünəcək.';$('go').textContent='Tezliklə';return}const n=$('who').value,d=done_(n),sn=seen_(n),s=spot(),old=+$('ep').value,was=x=>d[x.id]||sn.includes(x.id),un=LIST.find(x=>!was(x));
  $('ep').replaceChildren(...LIST.map(x=>new Option(x.id+'. '+x.title+(was(x)?' ✓':''),x.id)));$('ep').value=keepPick&&old?old:s?s.ep:(un||LIST[LIST.length-1]).id;$('epbox').hidden=LIST.length<2;epText()}
 /* 1-ci, 3-cü, 6-cı, 9-cu, 10-cu: the ending follows the last spoken numeral */
 const nth=n=>n+'-'+(n%10?['','ci','ci','cü','cü','ci','cı','ci','ci','cu'][n%10]:n%100?['','cu','ci','cu','cı','ci','cı','ci','ci','cı'][n%100/10]:'cü');
@@ -530,7 +530,7 @@ function reelStep(dt){if(!isFilm()||!(mode==='play'&&filmSeq()||mode==='ask'))re
 function film(){R(-40,-40,W+80,H+80,'#04080b');if(FV&&CUR&&CUR.ready&&FV.readyState>1&&FV.videoWidth)g.drawImage(FV,0,0,W,H)}
 
 /* ---------- episodes: a small file each, listed by tools/pack.py ---------- */
-const LIST=[{"id": 1, "title": "Üçüncü mərtəbə", "note": "Yağışlı gecə. Mərkəz bağlıdır.", "js": "ep/001-82a29fb9.js"}, {"id": 2, "title": "Səs salma", "note": "O, səsə gəlir.", "js": "ep/002-7664fe1b.js"}, {"id": 3, "title": "Nurlana yazır", "note": "Bəs yazan kimdi?", "js": "ep/003-fdc3498f.js"}, {"id": 4, "title": "Yaş izlər", "note": "O, izlə gəlir.", "js": "ep/004-244e64d5.js"}, {"id": 5, "title": "Zəng", "note": "Zeyd zəng edir.", "js": "ep/005-551e41b7.js"}],EPISODES=[],LIB={W,H,TAU,g,cl,ss,mix,rnd,R,RR,LG,glow,T,OS,cam,rain,woman,shade,facade,exterior,street,reception,corridor,journal,desk,chat,door4,black,NF,NB,UF,tone,noise,hand,lady,talk,room,portrait,mobile,receiver,runout,rainface,film,me:()=>me,past:n=>done_(me)[n]||null};
+const LIST=[],EPISODES=[],LIB={W,H,TAU,g,cl,ss,mix,rnd,R,RR,LG,glow,T,OS,cam,rain,woman,shade,facade,exterior,street,reception,corridor,journal,desk,chat,door4,black,NF,NB,UF,tone,noise,hand,lady,talk,room,portrait,mobile,receiver,runout,rainface,film,me:()=>me,past:n=>done_(me)[n]||null};
 window.EPISODE=(id,e)=>{const D=k=>e.VO[k].d,at=(k,n)=>e.VO[k].w[Math.min(n,e.VO[k].w.length-1)][0];e.id=id;e.build=()=>e.seq=e.story({...LIB,D,at});e.build();EPISODES.push(e)};
 const loading={},retry={};
 const loadEpisode=id=>loading[id]=loading[id]||new Promise((y,n)=>{const m=LIST.find(x=>x.id===id),c=document.createElement('script');let w;const bad=()=>{clearTimeout(w);delete loading[id];retry[id]=1;c.remove();n(Error('episode'))};w=setTimeout(bad,15000);c.src=(window.OLD?m.js.replace('ep/','old/'):m.js)+(retry[id]?'?r='+Date.now():'');c.onload=()=>{clearTimeout(w);const e=EPISODES.find(e=>e.id===id);e?y(e):bad()};c.onerror=bad;document.head.append(c)});
@@ -661,6 +661,6 @@ if(ios){addEventListener('focusout',()=>setTimeout(()=>{if(!/INPUT|SELECT/.test(
  if(!navigator.audioSession)$('start').querySelector('.s').append(' Səs gəlmirsə, iPhone-un yan tərəfindəki səssiz rejim düyməsini yoxla.')}}
 addEventListener('beforeinstallprompt',e=>{if(/Android/.test(navigator.userAgent))return;e.preventDefault();const p=$('inst'),b=document.createElement('button');b.type='button';b.className='alt';b.style.width='100%';b.textContent='Kompüterə quraşdır';b.onclick=()=>{e.prompt();p.hidden=true};p.replaceChildren(b);p.hidden=false});
 window.otaq={track:()=>!!TR,snd:()=>A&&A.state,who(n){me=n},use:useEpisode,at(q,n,x){seq=SEQ[q];show('play');hush();PK={};shot(n);if(seq[n].if)for(const k of Object.keys(seq[n].if))PK[k]=[].concat(seq[n].if[k])[0];kick=0;step(x);kick=0;paused=true;captions(0);draw()},len:()=>[INTRO,A_,B_].map(q=>q.map(s=>+s.d.toFixed(1))),vb:()=>VB&&VB.duration};
-requestAnimationFrame(loop);fresh();eps();useEpisode(+$('ep').value).catch(()=>{});
+requestAnimationFrame(loop);fresh();eps();if(LIST.length)useEpisode(+$('ep').value).catch(()=>{});
 {const c=store.get('mh-code');if(c){$('code').value=c;enter(c,true)}}
 }</script><script>oldGame()</script></body></html>

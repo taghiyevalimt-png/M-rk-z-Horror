@@ -21,9 +21,10 @@ def story(p,s):
     """то, от чего зависит сохранённое место: планы, но не тексты перед VO"""
     m=re.search(r"rev:'([^']+)'",s);m or stop(f"{p}story.js: нет rev:'1'");return m[1],s[s.find('VO:'):]
 for f in os.listdir('ep'):
+    if f=='.gitkeep':continue   # папка остаётся в git и без серий
     if f.endswith('.tmp'):os.remove('ep/'+f)
     elif not re.fullmatch(r'\d{3}-[0-9a-f]{8}\.(js|mp3|mp4)',f):stop('посторонний файл ep/'+f+': всё из ep/ попадает на открытый сайт')
-dirs=sorted(os.listdir('episodes'))
+dirs=sorted(x for x in os.listdir('episodes') if x!='.gitkeep')
 gone=[i for i in OLD if f'{i:03d}' not in dirs]
 if gone and '--remove' not in sys.argv:stop(f'в episodes/ нет уже вышедших серий {gone}. Игроки потеряют их. Если так и надо: REMOVE=1 sh publish.sh "…"')
 for d in dirs:
@@ -75,7 +76,7 @@ if s!=index:put('index.html',s.encode())
 # остатки неудачных запусков: в git их нет и игре они не нужны
 t=git('ls-files','-z','ep')
 if t is not None:
-    keep=set(t.decode().split('\0'))|{x['js'] for x in L}|{f for x in L for f in re.findall(r"(?:audio|video):'([^']+)'",rd(x['js']))}
+    keep=set(t.decode().split('\0'))|{'ep/.gitkeep'}|{x['js'] for x in L}|{f for x in L for f in re.findall(r"(?:audio|video):'([^']+)'",rd(x['js']))}
     for f in sorted(os.listdir('ep')):
         if 'ep/'+f not in keep:os.remove('ep/'+f);print('удалён невыложенный черновик ep/'+f)
 print('серий:',len(L),'новое:',[x['js'] for x in L][-3:])

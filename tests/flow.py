@@ -214,7 +214,7 @@ async def main():
     s.votes[('Test Bir',2)]='a';await g.evaluate("localStorage.setItem('mh-spot','')");await g.reload();await g.wait_for_selector('#pickme:not([hidden])');await g.wait_for_timeout(500);ok('вторую посмотрели на другом телефоне: предлагают третью',await g.input_value('#ep')=='3');await g.context.close()
     r=subprocess.run([sys.executable,os.path.join(ROOT,'tests/check.py'),c2],capture_output=True,text=True);ok('полная проверка двух серий',r.returncode==0 or 'version.txt' in r.stdout and r.stdout.count('FAIL')==1,r.stdout[-900:]);U=keepU
     # --- серия-видео: настоящая новейшая серия. Chromium для проверок не знает H.264, поэтому вместо mp4 отдаётся та же картинка в VP9
-    L=json.loads(re.search(r'const LIST=(\[.*?\]),EPISODES',open(ROOT+'/index.html').read(),re.S)[1]);J=open(ROOT+'/'+L[-1]['js']).read();m=re.search(r"video:'(ep/[^']+)'",J)
+    L=json.loads(re.search(r'const LIST=(\[.*?\]),EPISODES',open(ROOT+'/index.html').read(),re.S)[1]);J=open(ROOT+'/'+L[-1]['js']).read() if L else '';m=re.search(r"video:'(ep/[^']+)'",J)
     if m:
         WR=re.search(r"wrong:'([ab])'",J)[1];OK_='ab'.replace(WR,'');SC=float(re.search(r'scare:([\d.]+)',J)[1]);ID=str(L[-1]['id']);login0=login
         async def login(g,*a):   # серий может быть много: проверяем новейшую
