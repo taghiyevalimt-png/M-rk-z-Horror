@@ -29,6 +29,13 @@ body{margin:0;background:var(--night);color:var(--ink);font:17px/1.45 "Golos Tex
 #stage{position:relative;height:100%;height:100dvh;--w:min(100vw,calc(100vh*.62));overflow:hidden;background:#04090b}
 @supports(height:100dvh){#stage{--w:min(100vw,calc(100dvh*.62))}}
 canvas{position:absolute;display:block}
+/* a film is shown by the phone itself: the video lies on the screen as it is, nothing is copied by the script, so the phone stays cool. #reel has the size of the canvas (see fit) */
+#reel{position:absolute;overflow:hidden;background:#04080b;opacity:.01;z-index:-1;pointer-events:none}#reel.on{opacity:1;z-index:auto}#stage.film #c{visibility:hidden}
+#reel video{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;-webkit-transform:scale(1.045);transform:scale(1.045)}
+#reel div{position:absolute;top:0;right:0;bottom:0;left:0}#vg{background:radial-gradient(circle farthest-corner at 50% 49%,rgba(0,0,0,0) 41%,rgba(0,0,0,.7) 109%)}#bk{background:#000;opacity:0}
+#reel #gn{top:-90px;left:-90px;right:0;bottom:0;background-size:88px 88px;-webkit-animation:gn .8s steps(1) infinite;animation:gn .8s steps(1) infinite;-webkit-animation-play-state:paused;animation-play-state:paused}#reel.on.go #gn{-webkit-animation-play-state:running;animation-play-state:running}
+@-webkit-keyframes gn{0%{-webkit-transform:translate(0,0)}17%{-webkit-transform:translate(37px,61px)}34%{-webkit-transform:translate(71px,18px)}50%{-webkit-transform:translate(12px,80px)}67%{-webkit-transform:translate(55px,43px)}84%{-webkit-transform:translate(83px,70px)}}
+@keyframes gn{0%{transform:translate(0,0)}17%{transform:translate(37px,61px)}34%{transform:translate(71px,18px)}50%{transform:translate(12px,80px)}67%{transform:translate(55px,43px)}84%{transform:translate(83px,70px)}}
 #c{top:0;left:calc(50% - var(--w)/2);width:var(--w);height:100%}
 #glow{inset:-8%;width:116%;height:116%;filter:blur(46px) brightness(.62) saturate(1.25)}
 #cap,.pan{width:var(--w);margin-inline:auto}
@@ -135,6 +142,7 @@ body{background:#050b0d;color:#f3efe2}#c{left:0;width:100%}
 <main id="stage">
 <canvas id="glow" width="64" height="36" aria-hidden="true"></canvas>
 <canvas id="c" role="img" aria-label="Animasiyalı hekayə"></canvas>
+<div id="reel" aria-hidden="true"><div id="vg"></div><div id="gn"></div><div id="bk"></div></div>
 <div id="cap" aria-live="off"></div>
 <div id="key"><kbd>Boşluq</kbd>pauza<br><kbd>M</kbd>səs<br><kbd>F</kbd>tam ekran<br><kbd>Esc</kbd>menyu<br><kbd>A</kbd><kbd>B</kbd>seçim</div>
 <div id="load" role="status" hidden><small></small><b></b><p></p></div>
@@ -166,7 +174,7 @@ body{background:#050b0d;color:#f3efe2}#c{left:0;width:100%}
 <script>
 /* separate and old-fashioned on purpose: it must work even when the game below cannot start.
    Phones whose browser is too old for the main code get the same game translated by tools/old.js */
-var OLDJS='old/game-da79d684.js';
+var OLDJS='old/game-b685644b.js';
 function oldGame(){if(window.otaq)return;var e=document.getElementById('err'),last='';
 function sick(){if(window.otaq)return;if(e)e.textContent='Oyun açılmadı. İnterneti yoxla və səhifəni yenidən aç. Kömək etməsə, brauzeri (Android-də System WebView və Chrome-u) yenilə.';
 function look(){var x=new XMLHttpRequest();x.open('GET','version.txt?t='+(+new Date()));x.onload=function(){var v=(x.responseText||'').replace(/\s/g,'');if(x.status===200&&last&&v!==last)location.reload();last=last||v};x.send()}
@@ -187,7 +195,7 @@ if(store.get('mh-gen')!=='3'){for(const k of['mh-spot','mh-done','mh-seen','mh-p
 if(store.get('mh-ep2')!=='1'){const old=n=>+n===2||+n===3,d=store.json('mh-done',{}),q=store.json('mh-seen',{}),s=store.json('mh-spot',null);for(const n of Object.keys(d))for(const k of Object.keys(d[n]||{}))if(old(k))delete d[n][k];for(const n of Object.keys(q))if(Array.isArray(q[n]))q[n]=q[n].filter(x=>!old(x));store.set('mh-done',JSON.stringify(d));store.set('mh-seen',JSON.stringify(q));{const p=store.json('mh-pend',[]).filter(v=>!old(v.ep));store.set('mh-pend',p.length?JSON.stringify(p):'')}if(s&&old(String(s.sig).split(':')[0]))store.set('mh-spot','');store.set('mh-ep2','1')}
 const rpc=async(fn,body)=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),12000);try{const r=await fetch(API+fn,{method:'POST',signal:c.signal,headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(body)});if(!r.ok)throw Error(r.status);return await r.json()}finally{clearTimeout(t)}};
 /* new episodes reach every installed app by themselves: when the game opens or comes back to the screen it compares versions */
-const VER='20261231102233';let busy=false;
+const VER='20261231105459';let busy=false;
 async function fresh(){const no=()=>mode!=='start'||busy||$('pin').value||$('newname').value||(!$('gate').hidden&&document.activeElement===$('code'));if(no())return;try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();
  /* the hosting may serve an old page or an old version.txt for about 10 minutes, and its servers may disagree:
     only a later version counts (publish.sh and rollback.sh always give a later one), each is tried once in 11 minutes */
@@ -510,7 +518,12 @@ const ASK=30;let SL=[],SE=0,GDL=[],GDE=0,lost=false;
 /* the right choice may have its own ending (good: seconds from the beginning of the same files), it lies after the scare */
 const isGood=()=>!!(CUR&&CUR.good&&seq&&seq!==INTRO&&seq===SEQ[CUR.wrong==='a'?'b':'a']);
 const isFilm=()=>!!(CUR&&CUR.video),filmSeq=()=>seq===INTRO||!!(CUR&&CUR.wrong&&seq===SEQ[CUR.wrong])||isGood(),fend=()=>seq===INTRO?END:isGood()?GDE:SE,fpos=()=>mode==='ask'?END+ASK-tl:((seq===INTRO?TL:isGood()?GDL:SL)[i]||0)+t;
-function reelEl(){if(FV)return FV;const v=FV=document.createElement('video');v.muted=true;v.defaultMuted=true;v.playsInline=true;for(const k of['muted','playsinline','webkit-playsinline'])v.setAttribute(k,'');v.preload='auto';v.tabIndex=-1;v.setAttribute('aria-hidden','true');v.style.cssText='position:absolute;left:0;top:0;width:2px;height:2px;opacity:.01;pointer-events:none;z-index:-1';$('stage').appendChild(v);return v}
+function reelEl(){if(FV)return FV;const v=FV=document.createElement('video');v.muted=true;v.defaultMuted=true;v.playsInline=true;for(const k of['muted','playsinline','webkit-playsinline'])v.setAttribute(k,'');v.preload='auto';v.tabIndex=-1;v.setAttribute('aria-hidden','true');v.disableRemotePlayback=true;v.disablePictureInPicture=true;/* no grey play sign of Android before the first frame */v.poster='data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';$('reel').insertBefore(v,$('reel').firstChild);return v}
+/* is the picture of the film on the screen now? */
+let FO=false,FG=false,FK=0;
+function screen_(){const o=!!(FV&&isFilm()&&CUR.ready&&seq&&(mode==='play'&&filmSeq()||mode==='ask')),go=o&&!paused&&!calm&&low<1;if(o!==FO){FO=o;$('reel').classList.toggle('on',o);$('stage').classList.toggle('film',o)}if(go!==FG){FG=go;$('reel').classList.toggle('go',go)}return o}
+/* only the dark at the beginning and at a jump is left for the script */
+function dark(){const k=mode!=='play'?0:Math.round(Math.max(i===0&&t<.5?1-t*2:0,jump>0?cl(jump*1.3):0)*50)/50;if(k!==FK){FK=k;$('bk').style.opacity=k}}
 /* the whole file first: then nothing stops the film in the middle, and any place can be opened at once */
 function reel(){if(FQ||!isFilm())return FQ;const e=CUR,c=new AbortController();let w;fpart=0;FERR=0;const beat=()=>{alive=performance.now();clearTimeout(w);w=setTimeout(()=>c.abort(),15000)};beat();
  return FQ=early(e.video,n=>{beat();if(CUR===e)fpart=n}).then(b=>b?new Response(b):(beat(),fetch(e.video,{signal:c.signal,progress:beat}))).then(async r=>{if(!r.ok)throw Error(r.status);if(!r.body)return r.arrayBuffer();const R=r.body.getReader(),a=[],all=+r.headers.get('content-length')||e.size||0;let got=0;for(;;){const x=await R.read();if(x.done)break;beat();a.push(x.value);got+=x.value.length;if(all&&CUR===e)fpart=Math.min(99,Math.round(got/all*100))}return new Blob(a)}).then(b=>{clearTimeout(w);if(CUR!==e)return;fpart=100;alive=performance.now();
@@ -527,7 +540,8 @@ function reelStep(dt){if(!isFilm()||!(mode==='play'&&filmSeq()||mode==='ask'))re
   if(!TR||Math.abs(A.currentTime-t0-w)>.4){if(w<VB.duration-.1)track(w)}else if(mode==='play'&&n-fn<500)dt=Math.max(0,A.currentTime-t0-fpos())}
  if(FV&&CUR.ready){if(mode==='ask'){if(!FV.paused)FV.pause();if(Math.abs(FV.currentTime-END)>.4&&!FV.seeking&&n-sk>500){sk=n;FV.currentTime=Math.max(0,END-.03)}}
   else{const p=fpos()+dt,d=FV.currentTime-p;if(FV.paused&&!paused&&p<fend()-.05&&n-sk>120){sk=n;reelPlay()}
-   if(Math.abs(d)>.3){if(!FV.seeking&&n-sk>400){sk=n;FV.currentTime=Math.min(p,fend()-.03)}}else{const r=Math.abs(d)>.045?Math.max(.9,Math.min(1.1,1-d*.7)):1;if(Math.abs(FV.playbackRate-r)>.01)FV.playbackRate=r}}}
+   /* every jump and every change of speed is a visible hitch on a phone: a small difference is left alone, a middle one is made up slowly until it is gone, and only a big one is jumped over */
+   if(Math.abs(d)>.7){if(!FV.seeking&&n-sk>(Math.abs(d)>2?500:2500)){sk=n;FV.currentTime=Math.min(p,fend()-.03)}}else{const c=FV.playbackRate,r=Math.abs(d)>.09?(d>0?.95:1.06):c!==1&&Math.abs(d)>.02&&(d>0)===(c<1)?c:1;if(c!==r)FV.playbackRate=r}}}
  return dt}
 function film(){R(-40,-40,W+80,H+80,'#04080b');if(FV&&CUR&&CUR.ready&&FV.readyState>1&&FV.videoWidth)g.drawImage(FV,0,0,W,H)}
 
@@ -551,7 +565,7 @@ Object.assign(S,{low(){O(1.5,58,1.1,{to:33,a:.03});N(1.2,130,1,.8,{a:.05,to:60})
 /* the old WebView of Android 5 does not say that the app went to the background, so the app itself calls appAway */
 let away=false;const gone=()=>away||document.hidden;window.appAway=x=>{if(away===x)return;away=x;if(document.hidden===x&&x)return;const e=document.createEvent('Event');e.initEvent('visibilitychange',false,false);document.dispatchEvent(e)};
 let seq=null,i=0,t=0,ci=0,si=0,paused=false,muted=false,mode='start',pick='',tl=0,idle=0,prev=0,clock=0,unp=-1e9,aw=0;
-const show=m=>{mode=m;lost=false;if(m==='ask')unp=performance.now();for(const k of['start','ask','end'])$(k).hidden=k!==m;$('bar').hidden=m==='start';$('pause').hidden=m==='end';$('menu').hidden=m!=='play'&&m!=='ask';if(m!=='play')$('stage').classList.remove('idle')};
+const show=m=>{mode=m;lost=false;screen_();if(m==='ask')unp=performance.now();for(const k of['start','ask','end'])$(k).hidden=k!==m;$('bar').hidden=m==='start';$('pause').hidden=m==='end';$('menu').hidden=m!=='play'&&m!=='ask';if(m!=='play')$('stage').classList.remove('idle')};
 /* ---------- small choices inside an episode. A shot may have
    pick:{id,q,o:{a:'…',b:'…'},def}   buttons over the running shot; after the tap the story goes on at once, after the end of the shot def is taken
    hold:{id,q}                      keep the button pressed; 'y' when it was pressed long enough, else 'n'
@@ -607,13 +621,15 @@ function step(dt,live){dt=reelStep(dt);clock+=dt;kick=Math.max(0,kick-dt*2.2);ca
  else if(mode==='ask'){tl-=dt;hb-=dt;if(hb<0){S.heart();hb=mix(.45,1,cl(tl/12))}$('tm').firstChild.style.transform=`scaleX(${cl(tl/ASK)})`;if(tl<=0)choose(CUR.timeout,true)}else idle+=dt;if(jump>0&&!(FV&&isFilm()&&FV.seeking&&clock-jc<1.2))jump=Math.max(0,jump-dt*4.5);mini();if(lastKeep){lastKeep=0;keep()}}
 function fit(){const r=C.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);const q=Math.min(1,1800/(r.height*d||1)),k=Math.min(1,Math.max([1,.75,.5][low],360/(r.width*d*q||1))),w=Math.round(r.width*d*q*k),h=Math.round(r.height*d*q*k);if(C.width!==w||C.height!==h){C.width=w;C.height=h}
  /* on a phone the canvas covers the soft glow: a blurred layer nobody sees still costs memory and time */
- $('glow').style.display=innerWidth<=C.clientWidth+2?'none':''}
+ $('glow').style.display=innerWidth<=C.clientWidth+2?'none':'';
+ const q_=$('reel').style;q_.left=C.offsetLeft+'px';q_.top=C.offsetTop+'px';q_.width=C.clientWidth+'px';q_.height=C.clientHeight+'px'}
 /* slow phones: 0 = full picture, 1 = 3/4 of the pixels in each direction, 2 = half and no film grain. Two seconds under 22 frames a second lower it, 20 smooth seconds raise it again, unless that failed before */
 let low=0,pn=0,ps=0,pt=0,rise=0,smooth=0;
 function pace(ms){pn++;pt+=ms;if(ms>45)ps++;if(pt<2000||pn<5)return;const slow=ps>pn*.6&&pt/pn>45,quick=pt/pn<24;pn=ps=pt=0;
  if(slow){smooth=0;if(low<2){if(rise)rise=2;low++;fit()}}else if(low&&quick&&rise<2&&++smooth>9){smooth=0;rise=1;low--;fit()}else if(!quick)smooth=0}
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const gr=document.createElement('canvas');gr.width=gr.height=160;{const x=gr.getContext('2d'),d=x.createImageData(160,160);for(let i=0;i<d.data.length;i+=4){d.data[i]=d.data[i+1]=d.data[i+2]=Math.random()*255;d.data[i+3]=17}x.putImageData(d,0,0)}
+try{$('gn').style.backgroundImage='url('+gr.toDataURL()+')'}catch{}
 function draw(){const s=Math.max(C.width/W,C.height/H);g.setTransform(s,0,0,s,(C.width-W*s)/2,(C.height-H*s)/2);
  const m=calm?0:1,kx=m*kick*kick*26;g.save();g.translate(360,640);g.scale(1.045+m*kick*.05,1.045+m*kick*.05);g.rotate(m*(noise(clock,3)*.004+kx*.0012*Math.sin(clock*70)));g.translate(-360+m*noise(clock,0)*5+Math.sin(clock*83)*kx,-640+m*noise(clock,1)*5+Math.cos(clock*71)*kx);
  if(mode==='end'&&lost)R(-60,-60,W+120,H+120,'#020304');else if(mode==='start'||mode==='end')cam(1.08,360,860,()=>{facade(idle,mode==='start'?1:.9,mode==='start'?1:3)}),rain(idle,120,.24);else{const q=seq[i];q.draw(Math.min(t,q.d))}g.restore();
@@ -622,15 +638,16 @@ function draw(){const s=Math.max(C.width/W,C.height/H);g.setTransform(s,0,0,s,(C
  const v=g.createRadialGradient(360,600,300,360,640,800);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(0,0,0,.7)');R(0,0,W,H,v);
  if(low>1)return;const p=g.createPattern(gr,'repeat');g.save();g.translate(-rnd(Math.floor(clock*18))*160,-rnd(Math.floor(clock*18)+7)*160);g.fillStyle=p;g.fillRect(0,0,W+160,H+160);g.restore()}
 const GL=$('glow').getContext('2d');let gn=0,mv=0,wk=0;
-const halo=()=>{if(gn++%(low?24:4)||innerWidth<=C.clientWidth+2)return;GL.drawImage(C,0,C.height*.12,C.width,C.height*.76,0,0,64,36)};
+const halo=v=>{if(gn++%(low?24:v?6:4)||innerWidth<=C.clientWidth+2)return;if(v){if(v.readyState>1&&v.videoWidth)GL.drawImage(v,0,v.videoHeight*.12,v.videoWidth,v.videoHeight*.76,0,0,64,36)}else GL.drawImage(C,0,C.height*.12,C.width,C.height*.76,0,0,64,36)};
 let bad=0;
 /* the next frame is ordered first: one broken frame must never stop the game */
 /* the voices run by the real clock, so the story must take long steps on a slow phone, or it falls behind them */
-function loop(n){requestAnimationFrame(loop);const real=n-prev,dt=Math.min(mode==='play'&&A&&A.state==='running'?1:.1,real/1000);prev=n;if(!paused&&!gone()&&real<2000)pace(real);
+/* the video runs by itself at its own 60 frames. The script only keeps the words and the clock: 30 times a second are enough, also for the still menu, on any screen (120 Hz too) */
+function loop(n){requestAnimationFrame(loop);const on=screen_();if((on||mode==='start'||mode==='end')&&n-prev<28)return;const real=n-prev,dt=Math.min(mode==='play'&&A&&A.state==='running'?1:.1,real/1000);prev=n;if(!paused&&!gone()&&real<2000)pace(real);
  if(A&&!paused&&!gone()&&A.state!=='running'&&n-wk>400){wk=n;A.resume().catch(()=>{})}
  /* the story waits for the sound to start, but not for ever */
  if(!A||A.state==='running'||paused)aw=n;
- if(!paused)try{step(A&&A.state!=='running'&&n-aw<2500?0:dt,true);draw();halo();bad=0}catch(e){console.error(e);C.width=C.width;if(mode==='play'&&++bad>8){bad=0;try{advance()||done()}catch{show('start')}}}
+ if(!paused)try{step(A&&A.state!=='running'&&n-aw<2500?0:dt,true);if(screen_()){dark();halo(FV)}else{draw();halo()}bad=0}catch(e){console.error(e);C.width=C.width;if(mode==='play'&&++bad>8){bad=0;try{advance()||done()}catch{show('start')}}}
  if(mode==='play'&&!paused&&n-mv>2600)$('stage').classList.add('idle')}
 new ResizeObserver(()=>{fit();try{draw()}catch{}}).observe(C);fit();
 let picked=false;$('who').onchange=()=>{picked=false;who();sync($('who').value)};$('ep').onchange=()=>{picked=true;epText()};
