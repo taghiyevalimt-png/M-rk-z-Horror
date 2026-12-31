@@ -1,4 +1,4 @@
-EPISODE(3,{rev:'t1',video:'@VIDEO@',size:@SIZE@,audio:'@AUDIO@',title:'Tıq-tıq',note:'İki dəfə tıqqıldayan Nurlanadı.',
+EPISODE(3,{rev:'t2',video:'@VIDEO@',size:@SIZE@,audio:'@AUDIO@',title:'Tıq-tıq',note:'İki dəfə tıqqıldayan Nurlanadı.',
 question:'Nə edirsən?',ask:'nq',timeout:'b',wrong:'a',scare:181.2000,
 choices:{a:'Aşağı düş',b:'Yerindən tərpənmə'},
 ends:{a:'A: Loğman aşağı düşdü. Davamı növbəti seriyada.',b:'B: Loğman yerindən tərpənmədi. Davamı növbəti seriyada.'},

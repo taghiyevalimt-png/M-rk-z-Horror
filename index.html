@@ -166,7 +166,7 @@ body{background:#050b0d;color:#f3efe2}#c{left:0;width:100%}
 <script>
 /* separate and old-fashioned on purpose: it must work even when the game below cannot start.
    Phones whose browser is too old for the main code get the same game translated by tools/old.js */
-var OLDJS='old/game-2a869d9f.js';
+var OLDJS='old/game-da79d684.js';
 function oldGame(){if(window.otaq)return;var e=document.getElementById('err'),last='';
 function sick(){if(window.otaq)return;if(e)e.textContent='Oyun açılmadı. İnterneti yoxla və səhifəni yenidən aç. Kömək etməsə, brauzeri (Android-də System WebView və Chrome-u) yenilə.';
 function look(){var x=new XMLHttpRequest();x.open('GET','version.txt?t='+(+new Date()));x.onload=function(){var v=(x.responseText||'').replace(/\s/g,'');if(x.status===200&&last&&v!==last)location.reload();last=last||v};x.send()}
@@ -187,7 +187,7 @@ if(store.get('mh-gen')!=='3'){for(const k of['mh-spot','mh-done','mh-seen','mh-p
 if(store.get('mh-ep2')!=='1'){const old=n=>+n===2||+n===3,d=store.json('mh-done',{}),q=store.json('mh-seen',{}),s=store.json('mh-spot',null);for(const n of Object.keys(d))for(const k of Object.keys(d[n]||{}))if(old(k))delete d[n][k];for(const n of Object.keys(q))if(Array.isArray(q[n]))q[n]=q[n].filter(x=>!old(x));store.set('mh-done',JSON.stringify(d));store.set('mh-seen',JSON.stringify(q));{const p=store.json('mh-pend',[]).filter(v=>!old(v.ep));store.set('mh-pend',p.length?JSON.stringify(p):'')}if(s&&old(String(s.sig).split(':')[0]))store.set('mh-spot','');store.set('mh-ep2','1')}
 const rpc=async(fn,body)=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),12000);try{const r=await fetch(API+fn,{method:'POST',signal:c.signal,headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(body)});if(!r.ok)throw Error(r.status);return await r.json()}finally{clearTimeout(t)}};
 /* new episodes reach every installed app by themselves: when the game opens or comes back to the screen it compares versions */
-const VER='20261229153842';let busy=false;
+const VER='20261231102233';let busy=false;
 async function fresh(){const no=()=>mode!=='start'||busy||$('pin').value||$('newname').value||(!$('gate').hidden&&document.activeElement===$('code'));if(no())return;try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();
  /* the hosting may serve an old page or an old version.txt for about 10 minutes, and its servers may disagree:
     only a later version counts (publish.sh and rollback.sh always give a later one), each is tried once in 11 minutes */
@@ -506,8 +506,10 @@ function captions(dt){if(!V)return;const pn=performance.now();if(CUR.video){V.t+
 let FV=null,FQ=null,FB='',fpart=0,TR=null,TG=null,t0=0,fc=-1,fn=0,sk=-1e9,TL=[],END=0,FERR=0;
 /* one choice of an episode may be wrong (wrong:'b'): its branch is the short scare. In a film episode it lies in the same video and the same sound file, scare seconds from their beginning */
 /* seconds to choose; then the story goes on by e.timeout, the right choice */
-const ASK=30;let SL=[],SE=0,lost=false;
-const isFilm=()=>!!(CUR&&CUR.video),filmSeq=()=>seq===INTRO||!!(CUR&&CUR.wrong&&seq===SEQ[CUR.wrong]),fend=()=>seq===INTRO?END:SE,fpos=()=>mode==='ask'?END+ASK-tl:((seq===INTRO?TL:SL)[i]||0)+t;
+const ASK=30;let SL=[],SE=0,GDL=[],GDE=0,lost=false;
+/* the right choice may have its own ending (good: seconds from the beginning of the same files), it lies after the scare */
+const isGood=()=>!!(CUR&&CUR.good&&seq&&seq!==INTRO&&seq===SEQ[CUR.wrong==='a'?'b':'a']);
+const isFilm=()=>!!(CUR&&CUR.video),filmSeq=()=>seq===INTRO||!!(CUR&&CUR.wrong&&seq===SEQ[CUR.wrong])||isGood(),fend=()=>seq===INTRO?END:isGood()?GDE:SE,fpos=()=>mode==='ask'?END+ASK-tl:((seq===INTRO?TL:isGood()?GDL:SL)[i]||0)+t;
 function reelEl(){if(FV)return FV;const v=FV=document.createElement('video');v.muted=true;v.defaultMuted=true;v.playsInline=true;for(const k of['muted','playsinline','webkit-playsinline'])v.setAttribute(k,'');v.preload='auto';v.tabIndex=-1;v.setAttribute('aria-hidden','true');v.style.cssText='position:absolute;left:0;top:0;width:2px;height:2px;opacity:.01;pointer-events:none;z-index:-1';$('stage').appendChild(v);return v}
 /* the whole file first: then nothing stops the film in the middle, and any place can be opened at once */
 function reel(){if(FQ||!isFilm())return FQ;const e=CUR,c=new AbortController();let w;fpart=0;FERR=0;const beat=()=>{alive=performance.now();clearTimeout(w);w=setTimeout(()=>c.abort(),15000)};beat();
@@ -530,7 +532,7 @@ function reelStep(dt){if(!isFilm()||!(mode==='play'&&filmSeq()||mode==='ask'))re
 function film(){R(-40,-40,W+80,H+80,'#04080b');if(FV&&CUR&&CUR.ready&&FV.readyState>1&&FV.videoWidth)g.drawImage(FV,0,0,W,H)}
 
 /* ---------- episodes: a small file each, listed by tools/pack.py ---------- */
-const LIST=[{"id": 1, "title": "Kölgə", "note": "O səni yox, kölgəni görür.", "js": "ep/001-70f40be0.js"}, {"id": 2, "title": "Göy guruldayanda", "note": "Səs salma. O dinləyir.", "js": "ep/002-17e89e50.js"}, {"id": 3, "title": "Tıq-tıq", "note": "İki dəfə tıqqıldayan Nurlanadı.", "js": "ep/003-248c923b.js"}],EPISODES=[],LIB={W,H,TAU,g,cl,ss,mix,rnd,R,RR,LG,glow,T,OS,cam,rain,woman,shade,facade,exterior,street,reception,corridor,journal,desk,chat,door4,black,NF,NB,UF,tone,noise,hand,lady,talk,room,portrait,mobile,receiver,runout,rainface,film,me:()=>me,past:n=>done_(me)[n]||null};
+const LIST=[{"id": 1, "title": "Kölgə", "note": "O səni yox, kölgəni görür.", "js": "ep/001-70f40be0.js"}, {"id": 2, "title": "Göy guruldayanda", "note": "Səs salma. O dinləyir.", "js": "ep/002-17e89e50.js"}, {"id": 3, "title": "Tıq-tıq", "note": "İki dəfə tıqqıldayan Nurlanadı.", "js": "ep/003-d8641fc7.js"}, {"id": 4, "title": "Tələ", "note": "O, işığa gəlir. Onu tələyə salırlar.", "js": "ep/004-d4eee877.js"}, {"id": 5, "title": "İz", "note": "Onu görmək olmur. Amma izi qalır.", "js": "ep/005-63df44c2.js"}, {"id": 6, "title": "Güzgü", "note": "Gözlə görünmür. Güzgüdə görünür.", "js": "ep/006-f967772a.js"}, {"id": 7, "title": "Su", "note": "Suda heç kim yoxdu. Amma dalğa var.", "js": "ep/007-469b66ce.js"}, {"id": 8, "title": "Üç, iki, bir", "note": "Şimşək çaxanda üçdən geri say.", "js": "ep/008-227138ea.js"}, {"id": 9, "title": "Zeyd", "note": "Zeyd tək deyil. Amma bunu bilmir.", "js": "ep/009-dba27bf1.js"}, {"id": 10, "title": "Müqəvva", "note": "Müqəvva öz-özünə yeriyə bilməz.", "js": "ep/010-9fc29aff.js"}, {"id": 11, "title": "Soyuq", "note": "O yaxınlaşanda hava soyuyur.", "js": "ep/011-22828063.js"}, {"id": 12, "title": "Otaq 0", "note": "Planda beş otaq var. Qapı isə dörddür.", "js": "ep/012-facc016e.js"}, {"id": 13, "title": "İşıq", "note": "İşıq yansa, qapı açılacaq.", "js": "ep/013-78bcef96.js"}],EPISODES=[],LIB={W,H,TAU,g,cl,ss,mix,rnd,R,RR,LG,glow,T,OS,cam,rain,woman,shade,facade,exterior,street,reception,corridor,journal,desk,chat,door4,black,NF,NB,UF,tone,noise,hand,lady,talk,room,portrait,mobile,receiver,runout,rainface,film,me:()=>me,past:n=>done_(me)[n]||null};
 window.EPISODE=(id,e)=>{const D=k=>e.VO[k].d,at=(k,n)=>e.VO[k].w[Math.min(n,e.VO[k].w.length-1)][0];e.id=id;e.build=()=>e.seq=e.story({...LIB,D,at});e.build();EPISODES.push(e)};
 const loading={},retry={};
 const loadEpisode=id=>loading[id]=loading[id]||new Promise((y,n)=>{const m=LIST.find(x=>x.id===id),c=document.createElement('script');let w;const bad=()=>{clearTimeout(w);delete loading[id];retry[id]=1;c.remove();n(Error('episode'))};w=setTimeout(bad,15000);c.src=(window.OLD?m.js.replace('ep/','old/'):m.js)+(retry[id]?'?r='+Date.now():'');c.onload=()=>{clearTimeout(w);const e=EPISODES.find(e=>e.id===id);e?y(e):bad()};c.onerror=bad;document.head.append(c)});
@@ -540,7 +542,7 @@ let CUR=null,turn=0;
 /* only the latest request counts: a slow first episode must not replace the one that is already playing */
 async function useEpisode(id){const my=++turn,e=await loadEpisode(id);if(my!==turn)return e;e.build();if(CUR!==e){hush();CUR=e;EP=id;VO=e.VO;TAG={...TAGS,...e.chars};VB=null;VQ=null;dropReel();
  document.querySelector('#ask h2').textContent=e.question;$('a').lastChild.data=e.choices.a;$('b').lastChild.data=e.choices.b}
- SEQ=e.seq;INTRO=SEQ.i;A_=SEQ.a;B_=SEQ.b;SIG=id+':'+e.rev;END=0;TL=INTRO.map(s=>{const x=END;END+=s.d;return x});SE=e.scare||0;SL=(SEQ[e.wrong]||[]).map(s=>{const x=SE;SE+=s.d;return x});return e}
+ SEQ=e.seq;INTRO=SEQ.i;A_=SEQ.a;B_=SEQ.b;SIG=id+':'+e.rev;END=0;TL=INTRO.map(s=>{const x=END;END+=s.d;return x});SE=e.scare||0;SL=(SEQ[e.wrong]||[]).map(s=>{const x=SE;SE+=s.d;return x});GDE=e.good||0;GDL=e.good?SEQ[e.wrong==='a'?'b':'a'].map(s=>{const x=GDE;GDE+=s.d;return x}):[];return e}
 
 Object.assign(S,{low(){O(1.5,58,1.1,{to:33,a:.03});N(1.2,130,1,.8,{a:.05,to:60})},gasp(){N(.42,1300,1.3,1,{a:.3,to:2300})},static(){N(1.6,3400,.6,.16,{a:.2});for(let i=0;i<7;i++)N(.03,2600,1,.5,{at:Math.random()*1.4})},
  keys(){for(let i=0;i<9;i++)N(.05,5200+Math.random()*2500,14,1.1,{at:i*.05+Math.random()*.03})},thunder(){N(3.6,170,.5,1.5,{a:.12,to:50,type:'lowpass'})}});
@@ -592,7 +594,7 @@ function setP(p){const g=mode==='play'||mode==='ask';if(!p&&g&&gone())p=true;if(
 function choose(k,timeout){if(mode!=='ask'||paused||(!timeout&&performance.now()-unp<400))return;pick=k;late=!!timeout;saved=null;
  if(token&&!timeout&&!done_(me)[EP]){if(!pend().some(v=>v.who===me&&v.ep===EP))setPend([...pend(),{who:me,ep:EP,k,tok:token}]);setDone(me,{[EP]:k})}else if(!token&&me===GUEST&&!timeout)setDone(me,{[EP]:k});
  if(token)saved=flush();play(k==='a'?A_:B_)}
-function done(){if(seq===INTRO){show('ask');tl=ASK;hb=0;say(CUR.ask);$('ask').focus({preventScroll:true})}else if(CUR.wrong&&seq===SEQ[CUR.wrong])lose();else{cut();forget();if(!seen_(me).includes(EP))store.set('mh-seen',JSON.stringify({...store.json('mh-seen',{}),[me]:[...seen_(me),EP]}));hush();const x=nextEp();if(x){goNext(x);return}show('end');awake(false);amb(.12,900);$('ch').textContent=CUR.ends[pick];$('fix').hidden=true;$('again').hidden=false;$('end').firstChild.textContent='Davamı var';$('other').hidden=!A_.length||!!CUR.wrong;$('again').className=$('other').hidden?'go':'alt';$('other').className='go';$('end').scrollTop=0;results()}}
+function done(){if(seq===INTRO){show('ask');tl=ASK;hb=0;say(CUR.ask);$('ask').focus({preventScroll:true})}else if(CUR.wrong&&seq===SEQ[CUR.wrong])lose();else{cut();forget();if(!seen_(me).includes(EP))store.set('mh-seen',JSON.stringify({...store.json('mh-seen',{}),[me]:[...seen_(me),EP]}));hush();const x=nextEp();if(x){goNext(x);return}show('end');awake(false);amb(.12,900);$('ch').textContent=CUR.ends[pick];$('fix').hidden=true;$('again').hidden=false;$('end').firstChild.textContent=CUR.last?'Son':'Davamı var';$('other').hidden=!A_.length||!!CUR.wrong;$('again').className=$('other').hidden?'go':'alt';$('other').className='go';$('end').scrollTop=0;results()}}
 /* straight into the next episode: only its name on black, no menu and no buttons. If it cannot be loaded, the start screen says why */
 async function goNext(x){const L=$('load'),a=performance.now();L.children[0].textContent=nth(x.id)+' seriya';L.children[1].textContent=x.title;L.children[2].textContent='';L.hidden=false;const z=setInterval(()=>{if(performance.now()-a>1500)L.children[2].textContent=busy?$('go').textContent:''},200);
  try{home();$('ep').value=x.id;picked=true;epText();await begin(a+1300)}finally{clearInterval(z);L.hidden=true}}
